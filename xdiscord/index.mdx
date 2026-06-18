@@ -1,0 +1,206 @@
+---
+title: "XDiscordUltimate"
+description: "The complete Discord bridge for Minecraft servers"
+icon: 'message-circle'
+---
+
+# XDiscordUltimate
+
+<FeatureHero
+  title="The complete Discord bridge for Minecraft servers"
+  description="Chat bridge, account verification, support tickets, moderation, stats, remote console, and more - 19 toggleable modules in one plugin. Built for Spigot and Paper 1.16.5-1.21.x."
+/>
+
+XDiscordUltimate (colloquially "XDiscord") is a comprehensive Discord integration plugin for Minecraft servers by **XreatLabs**. It links your server and your Discord guild with a two-way chat bridge, account linking and verification, a support ticket system, moderation tooling, player stats and leaderboards, remote console access, server status, announcements, booster perks, admin alerts, and full event logging - all configurable as independent modules.
+
+<Callout type="info">
+  **Current version:** 1.2.0 - MIT licensed. Requires **Java 17+** and **Spigot/Paper 1.16.5-1.21.x**. Not Folia-compatible.
+</Callout>
+
+## Quick Start
+
+<Columns cols={3}>
+<Card
+  title="Install"
+  icon="download"
+  href="/xdiscord/getting-started"
+>
+Get XDiscordUltimate running in minutes with our quick start guide.
+</Card>
+
+<Card
+  title="Configure"
+  icon="settings"
+  href="/xdiscord/configuration"
+>
+Set your bot token, guild ID, and toggle the 19 feature modules.
+</Card>
+
+<Card
+  title="Develop"
+  icon="code"
+  href="/xdiscord/api/overview"
+>
+Build custom integrations with the developer API.
+</Card>
+</Columns>
+
+## Key Features
+
+<Features>
+  <Feature
+    icon="arrow-left-right"
+    title="Two-way Chat Bridge"
+    description="Relay in-game chat to Discord and Discord messages back to the server, with mentions, formatting, and channel routing."
+  />
+  <Feature
+    icon="link"
+    title="Account Verification"
+    description="Link Minecraft accounts to Discord with cryptographic codes - hardened with SecureRandom, attempt cooldowns, and lockouts."
+  />
+  <Feature
+    icon="ticket"
+    title="Support Tickets"
+    description="In-game and Discord ticket system with per-player channels, transcripts, and staff assignment."
+  />
+  <Feature
+    icon="shield"
+    title="Moderation & Reports"
+    description="Player reports, chat logs, and moderation actions mirrored between Discord and the server."
+  />
+  <Feature
+    icon="bar-chart"
+    title="Player Stats & Leaderboards"
+    description="Track playtime, kills, deaths, and more with auto-generated leaderboards and per-player stats."
+  />
+  <Feature
+    icon="terminal"
+    title="Remote Console"
+    description="Run server commands from a restricted Discord channel and stream the console output back."
+  />
+</Features>
+
+## Platform Support
+
+<Columns cols={2}>
+<Card
+  title="Spigot"
+  icon="server"
+  href="/xdiscord/installation/paper"
+>
+Full feature support on Spigot 1.16.5-1.21.x. Single universal JAR.
+</Card>
+
+<Card
+  title="Paper"
+  icon="server"
+  href="/xdiscord/installation/paper"
+>
+Recommended platform. Native Paper support with full feature parity and optimized performance.
+</Card>
+</Columns>
+
+<Callout type="warning">
+  **Not Folia-compatible.** XDiscordUltimate reports `folia-supported: false` and will not run on Folia-based servers.
+</Callout>
+
+## Documentation
+
+<AccordionGroup>
+<Accordion title="Installation & Setup">
+
+Get XDiscordUltimate installed and connected to Discord:
+
+- [Installation Overview](/xdiscord/installation/overview) - Prerequisites and build instructions
+- [Paper / Spigot](/xdiscord/installation/paper) - Server-side installation
+- [Bot Setup](/xdiscord/installation/bot-setup) - Create and configure the Discord bot
+- [Database](/xdiscord/installation/database) - SQLite, MySQL, PostgreSQL
+- [First Run](/xdiscord/installation/first-run) - Initial configuration checklist
+
+</Accordion>
+
+<Accordion title="Features & Modules">
+
+Browse the 19 feature modules:
+
+- [Feature Index](/xdiscord/features) - All modules at a glance
+- [Chat Bridge](/xdiscord/features/chat-bridge) - Two-way chat relay
+- [Verification](/xdiscord/features/verification) - Account linking
+- [Tickets](/xdiscord/features/tickets) - Support ticket system
+- [Moderation](/xdiscord/features/moderation) - Reports and infractions
+- [Server Status](/xdiscord/features/server-status) - Live status embeds
+- [Stats](/xdiscord/features/stats) - Player stats and leaderboards
+- [Economy](/xdiscord/features/economy) - Vault economy bridge
+- [Community](/xdiscord/features/community) - Welcome DMs, announcements, booster perks
+- [Modules](/xdiscord/features/modules) - Module system reference
+
+</Accordion>
+
+<Accordion title="Commands Reference">
+
+Player and admin command documentation:
+
+- [Player Commands](/xdiscord/commands/player) - `/verify`, `/unlink`, `/support`, `/stats`
+- [Admin Commands](/xdiscord/commands/admin) - `/xdiscord` suite, `/announce`, console
+- [Discord Slash Commands](/xdiscord/commands/discord) - Bot commands in Discord
+- [Permissions](/xdiscord/commands/permissions) - Permission nodes
+
+</Accordion>
+
+<Accordion title="Developer Resources">
+
+Technical documentation for developers:
+
+- [Architecture](/xdiscord/developers/architecture) - Internal module architecture
+- [Building](/xdiscord/developers/building) - Build from source with Gradle
+- [Contributing](/xdiscord/developers/contributing) - Contribution guidelines
+
+</Accordion>
+
+<Accordion title="API Reference">
+
+Programmatic access to XDiscordUltimate:
+
+- [API Overview](/xdiscord/api/overview) - Getting started with the API
+- [Events](/xdiscord/api/events) - Event system reference
+- [Database](/xdiscord/api/database) - Database access layer
+- [Placeholders](/xdiscord/api/placeholders) - PlaceholderAPI expansion
+
+</Accordion>
+</AccordionGroup>
+
+## Community & Support
+
+<Columns cols={3}>
+<Card
+  title="GitHub"
+  icon="github"
+  href="https://github.com/xreatlabs/XDiscordUltimate"
+>
+Source code, issues, and pull requests.
+</Card>
+
+<Card
+  title="Discord"
+  icon="message-circle"
+  href="https://discord.gg/xreatlabs"
+>
+Join the XreatLabs Discord for support and updates.
+</Card>
+
+<Card
+  title="Website"
+  icon="globe"
+  href="https://xreatlabs.space"
+>
+XreatLabs official website.
+</Card>
+</Columns>
+
+<Card
+  title="Get Started with XDiscordUltimate"
+  icon="rocket"
+  href="/xdiscord/getting-started"
+>
+Ready to bridge your server and Discord? Follow the quick start guide to get XDiscordUltimate connected in minutes.
+</Card>

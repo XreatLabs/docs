@@ -1,0 +1,112 @@
+---
+title: "The Module System"
+description: "How XDiscordUltimate's 19 toggleable modules are organized, loaded, and reloaded"
+icon: 'blocks'
+---
+
+# The Module System
+
+XDiscordUltimate is built from 19 independent modules, each living under `features.*` in `plugins/XDiscordUltimate/config.yml`. Every module is toggled with `enabled: true|false`, declares its dependencies, and owns its own config section, Discord slash commands, and lifecycle.
+
+## Architecture at a Glance
+
+```mermaid
+flowchart LR
+    A[ModuleManager] --> B[Register modules]
+    B --> C[Check @DependsOn]
+    C --> D[Enable modules]
+    D --> E[onDiscordReady]
+    E --> F[Slash + text commands]
+    F --> G[disable / reload]
+```
+
+- **`Module`** — abstract base class. Each module implements `getName`, `getDescription`, `enable`, `disable`, `onDiscordReady`, `getSlashCommands`, `handleSlashCommand`, `handleTextCommand`, `reload`, `reloadConfig`, and `isEnabled`.
+- **`@DependsOn({"module-key"})`** — declares a module's dependencies. The manager verifies each dependency is enabled before enabling the module.
+- **`ModuleManager`** — registers modules, checks dependencies, enables them, and exposes lookups to the rest of the plugin.
+
+The public API on `ModuleManager`:
+
+| Method | Returns |
+| --- | --- |
+| `getModule(key)` | Module by string key |
+| `getModule(Class)` | Module by class |
+| `getModules()` | All registered modules |
+| `isModuleActive(key)` | Whether a module is enabled and loaded |
+| `reloadModules()` | Reload module state |
+| `reloadModuleConfigs()` | Re-read each module's `features.<key>` section |
+
+Each module reads only its own `features.<key>` section and may register Discord slash commands and handle text commands.
+
+## Module Lifecycle
+
+<Steps>
+<Step title="Register">
+`ModuleManager` discovers and registers every module.
+</Step>
+<Step title="Dependency check">
+For each module, `@DependsOn` is resolved. If a required module is disabled or missing, this module is skipped.
+</Step>
+<Step title="Enable">
+`enable()` runs once the bot is configured. The module reads its config and prepares state.
+</Step>
+<Step title="Discord ready">
+`onDiscordReady()` fires when JDA connects — modules register slash commands and start Discord-facing work here.
+</Step>
+<Step title="Disable">
+On shutdown or reload, `disable()` tears down listeners, scheduled tasks, and Discord hooks.
+</Step>
+</Steps>
+
+## All 19 Modules
+
+| Key | What it does |
+| --- | --- |
+| `chat-bridge` | Two-way chat between in-game and a Discord channel |
+| `server-logging` | Logs server events to Discord |
+| `verification` | Links Discord accounts to Minecraft accounts |
+| `server-control` | Runs restart/stop/kick/tps/list from Discord |
+| `admin-alerts` | DMs/mentions admins on TPS or RAM threshold breaches |
+| `tickets` | Support ticket system in Discord |
+| `moderation` | Discord-side moderation tooling |
+| `bot-console` | Run server commands from Discord |
+| `announcements` | In-game titles plus optional Discord messages |
+| `player-stats` | Tracks joins, messages, deaths, playtime, first/last seen |
+| `server-status` | Reports server status to Discord |
+| `booster-perks` | Grants a group + rewards to Discord server boosters |
+| `welcome-dm` | DMs new or newly-verified players |
+| `leaderboard` | Auto-updating leaderboard embed |
+| `activity-roles` | Awards Discord roles by playtime |
+| `voice-channels` | Player-count status channel + dynamic voice channels |
+| `economy-bridge` | Links Discord to in-game balances via Vault |
+| `server-ip` | `/ip` command posting the server address |
+| `whitelist` | Discord-driven whitelist requests and approvals |
+
+## Operator Tips
+
+```bash
+# List every module and whether it's active
+/xdiscord modules
+
+# Apply config changes without a full restart
+/xdiscord reload
+```
+
+<Callout type="tip">
+Enable verbose per-module logging with `general.debug: true`. This surfaces dependency resolution, enable/disable events, and command registration — invaluable when a module silently fails to load.
+</Callout>
+
+<Callout type="warning">
+Disabling a module also disables its dependents. If another module declares `@DependsOn({"verification"})` and you turn `verification` off, the dependent will not enable. Check `/xdiscord modules` after toggling to confirm the cascade.
+</Callout>
+
+## Next Steps
+
+<Columns cols={2}>
+<Card title="Developer Module API" icon="code" href="/xdiscord/developers/modules">
+Build your own module on the `Module` base class.
+</Card>
+
+<Card title="Configuration" icon="settings" href="/xdiscord/configuration">
+Full reference for every `features.<key>` section.
+</Card>
+</Columns>

@@ -1,0 +1,111 @@
+---
+title: "Database Setup"
+description: "Configure SQLite, MySQL, or PostgreSQL for XDiscordUltimate"
+icon: 'database'
+---
+
+# Database Setup
+
+XDiscordUltimate persists linked accounts, tickets, stats, and moderation records in a relational database via HikariCP connection pooling. **SQLite needs zero configuration** - it is the default and works out of the box. Use MySQL or PostgreSQL for networks, multiple servers sharing one dataset, or higher write throughput.
+
+## Choose a Backend
+
+<Tabs>
+<Tab label="SQLite">
+
+SQLite is the default and stores everything in a single file. No server to run, no credentials to manage.
+
+```yaml
+database:
+  type: sqlite
+  sqlite:
+    file: data.db
+```
+
+The database file is created at `plugins/XDiscordUltimate/data.db`.
+
+<Callout type="tip">
+  SQLite is ideal for single-server setups up to a few hundred players. Back up `data.db` by copying the file while the server is stopped.
+</Callout>
+
+</Tab>
+
+<Tab label="MySQL">
+
+For multi-server networks or higher concurrency, point XDiscordUltimate at a MySQL (or MariaDB) server:
+
+```yaml
+database:
+  type: mysql
+  mysql:
+    host: localhost
+    port: 3306
+    database: xdiscord
+    username: xdiscord
+    password: "your_password"
+    ssl: false
+```
+
+- `host` - the database host (use `localhost` for same-machine)
+- `port` - MySQL default is `3306`
+- `database` - the schema name; create it beforehand (`CREATE DATABASE xdiscord;`)
+- `username` / `password` - the database user; needs `SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP` on the schema
+- `ssl` - set `true` to require TLS
+
+</Tab>
+
+<Tab label="PostgreSQL">
+
+PostgreSQL is recommended for larger networks with heavy write loads:
+
+```yaml
+database:
+  type: postgresql
+  postgresql:
+    host: localhost
+    port: 5432
+    database: xdiscord
+    username: xdiscord
+    password: "your_password"
+```
+
+- `host` - the database host
+- `port` - PostgreSQL default is `5432`
+- `database` - the database name; create it beforehand (`createdb xdiscord`)
+- `username` / `password` - the role credentials
+
+</Tab>
+</Tabs>
+
+## Connection Pooling
+
+All backends run through HikariCP. Default pool settings:
+
+| Setting | Value | Notes |
+| --- | --- | --- |
+| `maxPoolSize` | 10 | Sufficient for most servers; raise for large networks |
+| Leak detection | Enabled | Warns in logs if a connection is held too long |
+
+<Callout type="info">
+  The schema is created automatically on first run. A `schema_versions` table tracks migrations, so future plugin upgrades apply any pending schema changes on startup.
+</Callout>
+
+## Next Steps
+
+<Columns cols={2}>
+<Card
+  title="First Run"
+  icon="play"
+  href="/xdiscord/installation/first-run"
+>
+Run through the first-run checklist.
+</Card>
+
+<Card
+  title="Database API"
+  icon="code"
+  href="/xdiscord/api/database"
+>
+Access the persistence layer programmatically.
+</Card>
+</Columns>

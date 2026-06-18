@@ -1,0 +1,116 @@
+---
+title: "Installation Overview"
+description: "Prerequisites and build instructions for XDiscordUltimate"
+icon: 'download'
+---
+
+# Installation Overview
+
+XDiscordUltimate is a single universal JAR that runs on Spigot and Paper 1.16.5-1.21.x. This page covers prerequisites and how to obtain the JAR; the platform-specific pages cover the rest.
+
+## Prerequisites
+
+- **Java 17 or higher** on the server host
+- **Spigot or Paper** running **Minecraft 1.16.5-1.21.x**
+- A **Discord bot application** with its token and privileged intents (see [Bot Setup](/xdiscord/installation/bot-setup))
+- **Internet access on first boot** - the plugin downloads its runtime libraries via Libby
+
+## Get the JAR
+
+<Steps>
+<Step title="Choose a source">
+
+**Option A: Download from Releases (recommended)**
+
+Download the latest JAR from [GitHub Releases](https://github.com/xreatlabs/XDiscordUltimate/releases).
+
+**Option B: Build from source**
+
+Clone the repository and build the shadow JAR. You need a **Java 17 toolchain** for the build:
+
+```bash
+git clone https://github.com/xreatlabs/XDiscordUltimate.git
+cd XDiscordUltimate
+./gradlew shadowJar
+```
+
+The built JAR is written to:
+
+```
+build/libs/XDiscordUltimate-1.2.0.jar
+```
+
+<Callout type="info">
+  The Gradle build targets Java 16 bytecode for broader compatibility, but the compiler toolchain itself must be Java 17 or newer.
+</Callout>
+
+</Step>
+
+<Step title="Drop into plugins">
+
+Copy the JAR into your server's `plugins` directory:
+
+```bash
+cp XDiscordUltimate.jar /path/to/server/plugins/
+```
+
+</Step>
+
+<Step title="Start once to generate config">
+
+Start the server. XDiscordUltimate creates `plugins/XDiscordUltimate/config.yml` with default values and the full module catalog, then disables itself until you provide credentials.
+
+<Callout type="warning">
+  **First boot takes longer.** The plugin uses [Libby](https://github.com/AlessioDP/Libby) to download its runtime dependencies - JDA 5.0.0-beta.18, HikariCP, and the database drivers - on startup. The first launch downloads these once and caches them. Subsequent starts are fast, but the first start requires internet access and a few extra seconds.
+</Callout>
+
+</Step>
+</Steps>
+
+## Platform Support
+
+| Platform | Support |
+| --- | --- |
+| Spigot 1.16.5-1.21.x | ✅ Supported |
+| Paper 1.16.5-1.21.x | ✅ Supported (recommended) |
+| Folia | ❌ Not supported (`folia-supported: false`) |
+
+<Callout type="warning">
+  **Folia is not supported.** The plugin declares `folia-supported: false` and will not run correctly on Folia-based forks. Use Paper or Spigot.
+</Callout>
+
+## Next Steps
+
+<Columns cols={2}>
+<Card
+  title="Paper / Spigot"
+  icon="server"
+  href="/xdiscord/installation/paper"
+>
+Server-side installation and minimal config.
+</Card>
+
+<Card
+  title="Bot Setup"
+  icon="bot"
+  href="/xdiscord/installation/bot-setup"
+>
+Create the Discord application and grant privileged intents.
+</Card>
+
+<Card
+  title="Database"
+  icon="database"
+  href="/xdiscord/installation/database"
+>
+SQLite, MySQL, or PostgreSQL.
+</Card>
+
+<Card
+  title="First Run"
+  icon="play"
+  href="/xdiscord/installation/first-run"
+>
+Verify everything is wired up.
+</Card>
+</Columns>

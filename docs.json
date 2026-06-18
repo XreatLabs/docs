@@ -103,6 +103,77 @@
             ]
           }
         ]
+      },
+      {
+        "tab": "XDiscord",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "xdiscord/index",
+              "xdiscord/getting-started",
+              "xdiscord/features"
+            ]
+          },
+          {
+            "group": "Installation",
+            "pages": [
+              "xdiscord/installation/overview",
+              "xdiscord/installation/paper",
+              "xdiscord/installation/bot-setup",
+              "xdiscord/installation/database",
+              "xdiscord/installation/first-run"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "xdiscord/configuration"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "xdiscord/features/chat-bridge",
+              "xdiscord/features/verification",
+              "xdiscord/features/tickets",
+              "xdiscord/features/moderation",
+              "xdiscord/features/server-status",
+              "xdiscord/features/stats",
+              "xdiscord/features/economy",
+              "xdiscord/features/community",
+              "xdiscord/features/modules"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "xdiscord/commands/player",
+              "xdiscord/commands/admin",
+              "xdiscord/commands/discord",
+              "xdiscord/commands/permissions"
+            ]
+          },
+          {
+            "group": "For Developers",
+            "pages": [
+              "xdiscord/developers/index",
+              "xdiscord/developers/architecture",
+              "xdiscord/developers/building",
+              "xdiscord/developers/modules",
+              "xdiscord/developers/contributing"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "xdiscord/api/overview",
+              "xdiscord/api/database",
+              "xdiscord/api/events",
+              "xdiscord/api/placeholders"
+            ]
+          }
+        ]
       }
     ],
     "global": {

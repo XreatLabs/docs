@@ -1,0 +1,160 @@
+---
+title: "API Overview"
+description: "Introduction to the XDiscordUltimate API for developers and integrations"
+icon: 'book'
+---
+
+# API Overview
+
+The XDiscordUltimate API exposes the plugin's core services — database, events, modules, Discord bot, and optional hooks — so your plugin can read linked-account state, react to verification, and integrate with the running Discord guild.
+
+## Getting Started
+
+### Dependency
+
+XDiscordUltimate is published via JitPack. Add it as a `provided`/`compileOnly` dependency — the plugin ships the implementation at runtime.
+
+**Gradle:**
+```gradle
+repositories {
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    compileOnly 'com.github.xreatlabs:XDiscordUltimate:1.2.0'
+}
+```
+
+**Maven:**
+```xml
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>com.github.xreatlabs</groupId>
+        <artifactId>XDiscordUltimate</artifactId>
+        <version>1.2.0</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
+```
+
+### Basic Usage
+
+XDiscordUltimate is a singleton. Grab it with `XDiscordUltimate.getInstance()`, null-check it, then reach for the services you need.
+
+```java
+import com.xreatlabs.xdiscordultimate.XDiscordUltimate;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public class MyPlugin extends JavaPlugin {
+
+    @Override
+    public void onEnable() {
+        XDiscordUltimate xdiscord = XDiscordUltimate.getInstance();
+
+        if (xdiscord == null) {
+            getLogger().warning("XDiscordUltimate not loaded — disabling integration.");
+            return;
+        }
+
+        // Services are ready. Access them from here.
+        getLogger().info("Hooked into XDiscordUltimate "
+            + xdiscord.getDescription().getVersion());
+    }
+}
+```
+
+<Callout type="info">
+Declare XDiscordUltimate as a `depend` or `softdepend` in your `plugin.yml` so it loads before your plugin. Without it, `getInstance()` may return `null` during `onEnable`.
+</Callout>
+
+## Core Services
+
+All services hang off the main class via getters:
+
+| Getter | Returns | Purpose |
+| --- | --- | --- |
+| `getConfigManager()` | `ConfigManager` | Typed access to plugin configuration |
+| `getMessageManager()` | `MessageManager` | Localized message strings |
+| `getDatabaseManager()` | `DatabaseManager` | Link state, tickets, moderation, stats |
+| `getModuleManager()` | `ModuleManager` | Chat bridge, logging, and other modules |
+| `getDiscordManager()` | `DiscordManager` | The running JDA bot and main guild |
+| `getEmbedUtils()` | `EmbedUtils` | Discord embed builders |
+| `getAdminUtils()` | `AdminUtils` | Administrative helpers |
+| `getLuckPerms()` | `Object` (nullable) | LuckPerms provider, if present |
+| `isLuckPermsEnabled()` | `boolean` | Whether LuckPerms was hooked |
+| `isPlaceholderAPIEnabled()` | `boolean` | Whether PlaceholderAPI was hooked |
+| `parsePlaceholders(String, Player)` | `String` | Resolve PAPI placeholders in a string |
+| `getStartTime()` | `long` | Plugin enable time (epoch ms) |
+
+```java
+XDiscordUltimate xdiscord = XDiscordUltimate.getInstance();
+
+DatabaseManager db   = xdiscord.getDatabaseManager();
+DiscordManager discord = xdiscord.getDiscordManager();
+boolean hasPapi = xdiscord.isPlaceholderAPIEnabled();
+```
+
+## Worked Example: Is a Player Linked?
+
+The most common integration question is "is this Minecraft account linked to Discord?" The `DatabaseManager` offers two paths:
+
+<Tabs>
+<Tab title="Async (recommended from main thread)">
+```java
+XDiscordUltimate xdiscord = XDiscordUltimate.getInstance();
+DatabaseManager db = xdiscord.getDatabaseManager();
+
+db.getDiscordId(player.getUniqueId())
+    .thenAccept(discordId -> {
+        boolean linked = discordId != null;
+        // Run any Bukkit calls back on the main thread.
+        Bukkit.getScheduler().runTask(xdiscord, () ->
+            player.sendMessage(linked
+                ? "Linked to " + discordId
+                : "Not linked."));
+    });
+```
+</Tab>
+<Tab title="Sync (only from an async context)">
+```java
+// ONLY call from a thread you control — never the main thread.
+DatabaseManager db = XDiscordUltimate.getInstance().getDatabaseManager();
+
+boolean linked = db.isDiscordLinkedSync(discordId);
+String mcName  = db.getMinecraftUuidSync(discordId) != null
+    ? db.getLinkedAccountInfoSync(discordId).getMinecraftName()
+    : null;
+```
+</Tab>
+</Tabs>
+
+## Best Practices
+
+<Checklist>
+- Null-check `XDiscordUltimate.getInstance()` before touching any service.
+- Never block the main thread for database work — use the `CompletableFuture` APIs.
+- Treat lookup results as nullable: unlinked players return `null`, not an exception.
+- Register/unregister event listeners in `onEnable`/`onDisable` to avoid leaks on reload.
+- Guard LuckPerms and PlaceholderAPI usage with the `isEnabled()` checks — they are optional.
+</Checklist>
+
+## Next Steps
+
+<Card title="Database API" icon="database" href="/xdiscord/api/database">
+Link state, tickets, moderation, stats, and raw SQL access.
+</Card>
+
+<Card title="Event Bus" icon="radio" href="/xdiscord/api/events">
+Listen for `PlayerVerifiedEvent` and publish your own events.
+</Card>
+
+<Card title="Placeholders" icon="braces" href="/xdiscord/api/placeholders">
+Expose Discord data to any PlaceholderAPI-compatible plugin.
+</Card>

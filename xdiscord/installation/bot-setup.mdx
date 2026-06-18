@@ -1,0 +1,117 @@
+---
+title: "Bot Setup"
+description: "Create and configure the Discord bot application for XDiscordUltimate"
+icon: 'bot'
+---
+
+# Bot Setup
+
+XDiscordUltimate drives a Discord bot over [JDA 5.0.0-beta.18](https://github.com/discord-jda/JDA). This page walks through creating the application, granting the privileged intents the bot requires, building the invite URL with the correct permissions, and wiring the IDs into `config.yml`.
+
+<Steps>
+<Step title="Create the application">
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications)
+2. Click **New Application**, name it (this is the bot's display name), and accept the terms
+3. Open the application and navigate to **Bot** in the left sidebar
+4. Click **Reset Token** and copy the token immediately - it is only shown once
+
+Paste the token into your config:
+
+```yaml
+discord:
+  bot-token: "PASTE_TOKEN_HERE"
+```
+
+<Callout type="warning">
+  Treat the token like a password. Never commit it to version control. If it leaks, reset it immediately in the Developer Portal.
+</Callout>
+
+</Step>
+
+<Step title="Enable privileged intents">
+
+Under **Bot > Privileged Gateway Intents**, enable all three:
+
+- **MESSAGE CONTENT INTENT** - required for the chat bridge to read Discord messages
+- **SERVER MEMBERS INTENT** - required for verification, nickname sync, and role assignment
+- **PRESENCE INTENT** - required for activity-roles and server-status modules
+
+<Callout type="warning">
+  Missing intents are the number-one cause of "bot is online but features do not work." If the bot connects but does not relay chat, assign roles, or sync nicknames, revisit this step.
+</Callout>
+
+</Step>
+
+<Step title="Invite the bot">
+
+Build an OAuth2 URL under **OAuth2 > URL Generator**:
+
+- **Scopes:** `bot`, `applications.commands`
+- **Bot Permissions:** see the table below
+
+The required permissions:
+
+| Permission | Why |
+| --- | --- |
+| Send Messages | Chat bridge, announcements, alerts |
+| Embed Links | All embed-based modules (status, stats, tickets) |
+| Manage Messages | Moderation, reaction roles, ticket cleanup |
+| Read Message History | Chat bridge context, ticket transcripts |
+| Manage Roles | Verification role sync, activity roles |
+| Manage Channels | Ticket channel creation |
+| Add Reactions | Reaction-based menus and tickets |
+
+Open the generated URL in a browser and select your guild to invite the bot.
+
+</Step>
+
+<Step title="Set the guild ID">
+
+In Discord, enable **User Settings > Advanced > Developer Mode**. Then right-click your server name and click **Copy ID**. Paste it into config:
+
+```yaml
+discord:
+  guild-id: "123456789012345678"
+```
+
+</Step>
+
+<Step title="Set channel IDs">
+
+XDiscordUltimate routes events to specific channels. Copy each channel ID (right-click > Copy ID with Developer Mode on) and fill in the ones for the modules you enable:
+
+```yaml
+discord:
+  channels:
+    chat: "123456789012345678"        # chat-bridge
+    logs: "123456789012345678"        # server-logging
+    events: "123456789012345678"      # join/quit/death feed
+    tickets: "123456789012345678"     # ticket category/parent
+    moderation: "123456789012345678"  # moderation log
+```
+
+Individual feature modules also take their own channel IDs under `features.<module>.*-channel-id`. Only set the channels for modules you have enabled.
+
+</Step>
+</Steps>
+
+## Next Steps
+
+<Columns cols={2}>
+<Card
+  title="Database"
+  icon="database"
+  href="/xdiscord/installation/database"
+>
+Configure SQLite, MySQL, or PostgreSQL.
+</Card>
+
+<Card
+  title="Verification"
+  icon="link"
+  href="/xdiscord/features/verification"
+>
+Test the account-linking flow end to end.
+</Card>
+</Columns>

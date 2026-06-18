@@ -1,0 +1,109 @@
+---
+title: "Player Stats & Leaderboards"
+description: "Track player activity and broadcast a live leaderboard embed to Discord"
+icon: 'bar-chart'
+---
+
+# Player Stats & Leaderboards
+
+XDiscordUltimate automatically tracks player activity and can publish a live, auto-updating leaderboard embed to a Discord channel. Two modules work together here: `player-stats` (collection) and `leaderboard` (presentation).
+
+<Features>
+  <Feature
+    icon="line-chart"
+    title="Automatic tracking"
+    description="Joins, messages, deaths, and playtime are recorded with no player action required."
+  />
+  <Feature
+    icon="search"
+    title="Discord lookup"
+    description="Query any player's stats from Discord with a slash command."
+  />
+  <Feature
+    icon="trophy"
+    title="Live leaderboard embed"
+    description="A single embed edited in place every update interval — no chat spam."
+  />
+  <Feature
+    icon="sliders-horizontal"
+    title="Top-N configurable"
+    description="Choose how many players appear and which stat the leaderboard ranks."
+  />
+</Features>
+
+## What's Tracked
+
+The `player-stats` module writes to the `player_stats` table. Each row holds:
+
+| Field | Description |
+| --- | --- |
+| `joins` | Number of times the player has joined the server |
+| `messages_sent` | Total in-game chat messages sent |
+| `deaths` | Total deaths |
+| `playtime_minutes` | Accumulated playtime, in minutes |
+| `first_join` | Timestamp of the player's first join |
+| `last_seen` | Timestamp of the player's most recent activity |
+
+## Commands
+
+```bash
+# In-game
+/stats [player]          # Show stats for yourself or another player
+                          # Aliases: /playerstats, /pstats
+```
+
+```bash
+# Discord
+/stats [player]          # Same lookup, from your Discord server
+```
+
+Omit the player argument to view your own stats.
+
+## Player Stats Configuration
+
+The `player-stats` module only needs an enable toggle — tracking is fully automatic.
+
+```yaml
+features:
+  player-stats:
+    # Track joins, messages, deaths, playtime, first/last seen in the player_stats table.
+    enabled: true
+```
+
+## Leaderboard Configuration
+
+The `leaderboard` module edits a single embed in place on each `update-interval`, using data from the `player_stats` table.
+
+```yaml
+features:
+  leaderboard:
+    enabled: true
+    # Channel that holds the leaderboard embed.
+    channel-id: "1234567890123456789"
+    # Message ID of the embed to edit. The bot will update this message in place.
+    message-id: "1234567890123456789"
+    # Seconds between leaderboard refreshes.
+    update-interval: 300
+    # How many players to display.
+    top-players: 10
+    # Stat used to rank players (e.g. KILLS, DEATHS, PLAYTIME).
+    default-type: "KILLS"
+    # Optional custom thumbnail URL for the embed.
+    custom-thumbnail: ""
+```
+
+<Callout type="tip">
+The bot edits the same message every interval rather than posting a new one. Point `message-id` at an existing message the bot has permission to edit, and the leaderboard will never clutter your channel.
+</Callout>
+
+## Next Steps
+
+<Columns cols={2}>
+<Card title="Economy Bridge" icon="coins" href="/xdiscord/features/economy">
+Link Discord users to in-game balances via Vault.
+</Card>
+
+<Card title="Database" icon="database" href="/xdiscord/api/database">
+Read the schema backing `player_stats` and other modules.
+</Card>
+</Columns>

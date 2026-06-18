@@ -1,0 +1,138 @@
+---
+title: "Paper / Spigot Installation"
+description: "Install XDiscordUltimate on a Paper or Spigot server"
+icon: 'server'
+---
+
+# Paper / Spigot Installation
+
+Install XDiscordUltimate on a standalone Paper or Spigot server. The steps are identical for both platforms - the plugin ships as a single universal JAR.
+
+## Prerequisites
+
+- **Paper or Spigot** running **Minecraft 1.16.5-1.21.x**
+- **Java 17 or higher** on the server host
+- Server administrator access (console or `op`)
+- The XDiscordUltimate JAR from [GitHub Releases](https://github.com/xreatlabs/XDiscordUltimate/releases)
+
+## Installation Steps
+
+<Steps>
+<Step title="Stop the server">
+
+Stop your server before adding the plugin:
+
+```bash
+stop
+```
+
+</Step>
+
+<Step title="Copy the JAR into plugins">
+
+Place the JAR in the `plugins` directory:
+
+```bash
+cp XDiscordUltimate.jar /path/to/server/plugins/
+```
+
+</Step>
+
+<Step title="Start once to generate config">
+
+Start the server. XDiscordUltimate generates its default config at:
+
+```
+plugins/XDiscordUltimate/config.yml
+```
+
+This file contains every module and setting with documented defaults. Stop the server again once it has generated.
+
+<Callout type="info">
+  First startup is slower because Libby downloads JDA, HikariCP, and the database drivers. See [Installation Overview](/xdiscord/installation/overview).
+</Callout>
+
+</Step>
+
+<Step title="Set bot token and guild ID">
+
+Open `plugins/XDiscordUltimate/config.yml` and set the two required values:
+
+```yaml
+discord:
+  bot-token: "YOUR_BOT_TOKEN_HERE"
+  guild-id: "123456789012345678"
+```
+
+- `bot-token` - the token from the [Discord Developer Portal](https://discord.com/developers/applications)
+- `guild-id` - right-click your server in Discord (Developer Mode on) and **Copy ID**
+
+</Step>
+
+<Step title="Restart">
+
+Start the server. The bot comes online in your guild within a few seconds. Confirm with `/xdiscord status` in console or in-game.
+
+</Step>
+</Steps>
+
+## Platform Notes
+
+<Callout type="warning">
+  **Folia is not supported.** XDiscordUltimate reports `folia-supported: false`. If you are running a Folia-based fork, switch to Paper or Spigot before installing.
+</Callout>
+
+### Optional Plugin Hooks
+
+XDiscordUltimate detects the following plugins as soft-dependencies. Install them **before first start** for the cleanest hook detection:
+
+| Plugin | Used for |
+| --- | --- |
+| [LuckPerms](https://luckperms.net/) | Permission groups, Discord role sync |
+| [PlaceholderAPI](https://github.com/HelpChat/PlaceholderAPI) | Placeholders in chat bridge and embeds |
+| [Vault](https://github.com/MilkBowl/Vault) | Economy bridge module |
+
+<Callout type="tip">
+  Already running the server? Install the optional plugins, then run `/xdiscord reload` - the hooks are picked up on the next enable cycle.
+</Callout>
+
+### Recommended Paper Settings
+
+XDiscordUltimate works in **both** `online-mode=true` and `online-mode=false`. Set it to whatever your network uses:
+
+```properties
+# server.properties
+online-mode=true
+```
+
+There are no other Paper-specific settings required. The plugin reads what it needs at runtime.
+
+### Log Location
+
+Server logs (including XDiscordUltimate output) are written to:
+
+```
+logs/latest.log
+```
+
+For verbose plugin output during setup, temporarily set `general.debug: true` in `config.yml`.
+
+## Next Steps
+
+<Columns cols={2}>
+<Card
+  title="Bot Setup"
+  icon="bot"
+  href="/xdiscord/installation/bot-setup"
+>
+Create the Discord application and grant privileged intents.
+</Card>
+
+<Card
+  title="Configuration"
+  icon="settings"
+  href="/xdiscord/configuration"
+>
+Tune the 19 feature modules.
+</Card>
+</Columns>

@@ -1,0 +1,135 @@
+---
+title: "Contributing"
+description: "How to contribute code, tests, and fixes to XDiscordUltimate."
+icon: 'git-pull-request'
+---
+
+# Contributing
+
+XDiscordUltimate is open source under the MIT license and welcomes contributions. This guide covers the workflow from fork to pull request, plus the code and security standards every change must meet.
+
+## Workflow
+
+<Steps>
+<Step title="Fork and clone">
+
+Fork [xreatlabs/XDiscordUltimate](https://github.com/xreatlabs/XDiscordUltimate) on GitHub, then clone your fork.
+
+```bash
+git clone https://github.com/YOUR_USERNAME/XDiscordUltimate.git
+cd XDiscordUltimate
+git remote add upstream https://github.com/xreatlabs/XDiscordUltimate.git
+```
+
+</Step>
+
+<Step title="Create a branch">
+
+Branch off `main`. Use a descriptive name prefixed by type.
+
+```bash
+git checkout -b feature/broadcast-module
+# or: fix/ticket-channel-leak, docs/api-events
+```
+
+</Step>
+
+<Step title="Write the code">
+
+Match the existing package layout and patterns — see [Code Standards](#code-standards) below. New features should be implemented as a `Module` under `com.xreatlabs.xdiscordultimate.modules.<name>`, and every database access must go through `DatabaseManager`'s async API.
+
+</Step>
+
+<Step title="Run the tests">
+
+```bash
+./gradlew test
+```
+
+The suite uses JUnit 5 and Mockito. If your change touches persistence, add a test that exercises the new query against the in-memory SQLite test driver.
+
+</Step>
+
+<Step title="Build the shaded JAR">
+
+```bash
+./gradlew shadowJar
+```
+
+Confirm the build completes and the JAR appears at `build/libs/XDiscordUltimate-1.2.0.jar`. See [Building from Source](/xdiscord/developers/building).
+
+</Step>
+
+<Step title="Commit with a clear message">
+
+Use conventional-commit style summaries so history stays readable.
+
+```bash
+git add .
+git commit -m "feat(modules): add broadcast module with /broadcast slash command"
+```
+
+</Step>
+
+<Step title="Open a pull request">
+
+Push your branch and open a PR against `main`. Reference any related issue, describe what changed and why, and note how you tested it.
+
+```bash
+git push origin feature/broadcast-module
+```
+
+</Step>
+</Steps>
+
+## Code Standards
+
+<Checklist>
+- Compile against **Java 16** source/target (runtime is Java 17+); avoid APIs introduced after Java 16.
+- New features are `Module` subclasses under `com.xreatlabs.xdiscordultimate.modules.<name>`, registered in `ModuleManager.loadModules()`.
+- **Never block the main server thread** for database work — call the `CompletableFuture`-returning methods on `DatabaseManager`, or the `*Sync` variants only from an async context.
+- **Parameterized SQL only.** Use `PreparedStatement` with `?` bind variables; never interpolate user input into a query string.
+- Log through the module helpers (`debug`/`info`/`warning`/`error`) inside modules, or the plugin logger elsewhere — both prefix the source so output is greppable.
+- Respect feature flags: gate side effects behind `isEnabled()` and `isSubFeatureEnabled(...)` so a disabled module is inert.
+- Name things in the existing style: PascalCase types, camelCase methods, `kebab-case` module keys and config paths.
+- Add or update tests for new behavior, and run `./gradlew test` before pushing.
+</Checklist>
+
+## Security Notes
+
+<Callout type="warning">
+Bot tokens, verification codes, database credentials, and webhook URLs are secrets. Never log them, never include them in exception messages, and never commit them to the repository.
+</Callout>
+
+- **No secret logging.** The plugin logger and module helpers must never receive a token, code, or password. When logging an error that may carry sensitive context, log only the failure type and a sanitized identifier.
+- **Use `SecureRandom` for any secret** — verification codes, tokens, or unguessable identifiers. Plain `Random` is predictable.
+- **Parameterized queries only.** `DatabaseManager` already follows this rule; new SQL must too. Never build SQL by concatenating strings, and never pass a `statType`/column name that originated from user input.
+- **Validate input** at the boundary (command args, Discord message content) before it reaches the database or JDA.
+- **Least-privilege configuration.** Document the minimum permissions a feature needs; do not require op or administrator by default.
+
+If you find a security issue, do **not** open a public issue. Report it privately to **official@xreatlabs.space**.
+
+## Reporting Issues
+
+Non-security bugs and feature requests go through [GitHub Issues](https://github.com/xreatlabs/XDiscordUltimate/issues). A useful report includes:
+
+- XDiscordUltimate version (`/xdiscord` shows it)
+- Server software and Minecraft version
+- Java version (`java -version`)
+- Database type in use (sqlite / mysql / postgresql)
+- Steps to reproduce, expected vs. actual behavior
+- Relevant log lines (with secrets redacted)
+
+## License
+
+XDiscordUltimate is released under the [MIT License](https://github.com/xreatlabs/XDiscordUltimate). By submitting a pull request you agree your contributions are licensed under the same terms.
+
+## Next Steps
+
+<Card title="Building from Source" icon="hammer" href="/xdiscord/developers/building">
+Set up your environment and compile the project.
+</Card>
+
+<Card title="GitHub Repository" icon="github" href="https://github.com/xreatlabs/XDiscordUltimate">
+Browse source, open issues, and start a pull request.
+</Card>

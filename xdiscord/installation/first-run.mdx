@@ -1,0 +1,136 @@
+---
+title: "First Run"
+description: "First-run checklist to confirm XDiscordUltimate is wired up correctly"
+icon: 'play'
+---
+
+# First Run
+
+Work through this checklist after installing the plugin and configuring your bot token and guild ID. It confirms the plugin loaded, the bot connected, the database initialized, and at least one feature end to end.
+
+<Checklist>
+- Plugin loaded (`/xdiscord status` reports the version and enabled state)
+- Discord bot online in your guild
+- Your Discord admin ID added to `adminIDs`
+- Desired modules enabled under `features.*`
+- Channel IDs set for every enabled module
+- Config reloaded with `/xdiscord reload`
+- Verification tested end to end
+</Checklist>
+
+## Step-by-Step
+
+<Steps>
+<Step title="Confirm the plugin loaded">
+
+From console or in-game, run:
+
+```
+/xdiscord status
+```
+
+You should see the plugin version (1.2.0), the bot connection state, and the database state. If the command is unknown, the plugin failed to enable - check `logs/latest.log` for the reason.
+
+</Step>
+
+<Step title="Confirm the bot is online">
+
+In Discord, the bot should appear online in your member list. If it is offline:
+
+- Verify `discord.bot-token` is correct
+- Confirm the **MESSAGE CONTENT**, **SERVER MEMBERS**, and **PRESENCE** intents are enabled in the Developer Portal
+- See [Bot Setup](/xdiscord/installation/bot-setup)
+
+</Step>
+
+<Step title="Add your admin Discord ID">
+
+Find the `adminIDs` list in `config.yml` and add your Discord user ID (right-click your name > Copy ID, Developer Mode on):
+
+```yaml
+adminIDs:
+  - "123456789012345678"
+```
+
+Admins in this list receive admin alerts and DMs for critical events. Use string IDs, not integers.
+
+</Step>
+
+<Step title="Enable the modules you want">
+
+Under `features.*`, set `enabled: true` for each module you want. Start with the core pair:
+
+```yaml
+features:
+  chat-bridge:
+    enabled: true
+    chat-channel-id: "123456789012345678"
+  server-logging:
+    enabled: true
+    log-channel-id: "123456789012345678"
+  verification:
+    enabled: true
+```
+
+See [Features](/xdiscord/features) for the full catalog.
+
+</Step>
+
+<Step title="Set channel IDs">
+
+For every enabled module, fill in the channel ID it targets. See [Bot Setup](/xdiscord/installation/bot-setup) for the channel mapping.
+
+</Step>
+
+<Step title="Reload">
+
+Apply your changes without a full restart:
+
+```
+/xdiscord reload
+```
+
+</Step>
+
+<Step title="Test verification end to end">
+
+1. Join the server and run `/verify` in-game to get a code
+2. Use the `/verify` slash command in Discord and enter the code
+3. Confirm the link role is applied and the nickname resyncs
+4. (Optional) Test `/unlink` in-game or as an admin
+
+</Step>
+</Steps>
+
+## Verifying It Works
+
+Two commands give you a full picture of plugin state:
+
+| Command | Shows |
+| --- | --- |
+| `/xdiscord modules` | Every module and whether it is enabled |
+| `/xdiscord status` | Bot connection state, database state, version |
+
+<Callout type="tip">
+  If something is not behaving as expected, set `general.debug: true` in `config.yml` and run `/xdiscord reload`. Verbose logging writes to `logs/latest.log` and is invaluable for support requests. Turn it back off for production.
+</Callout>
+
+## Next Steps
+
+<Columns cols={2}>
+<Card
+  title="Configuration"
+  icon="settings"
+  href="/xdiscord/configuration"
+>
+Full reference for every setting.
+</Card>
+
+<Card
+  title="Verification"
+  icon="link"
+  href="/xdiscord/features/verification"
+>
+Deep dive on account linking, codes, and `/unlink`.
+</Card>
+</Columns>

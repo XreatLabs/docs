@@ -1,0 +1,141 @@
+---
+title: "Admin Commands"
+description: "Administrative commands for plugin management and server operations"
+icon: 'settings-2'
+---
+
+# Admin Commands
+
+Administrative commands for managing the plugin, broadcasting messages, and operating Discord integrations. All commands on this page default to operators unless noted otherwise.
+
+## Core Plugin Command
+
+### `/xdiscord`
+
+The main administrative command for XDiscordUltimate.
+
+```bash
+/xdiscord [subcommand]
+```
+
+**Aliases:** `xdu`, `xdiscordultimate`
+
+**Permission:** `xdiscord.admin` (default: op)
+
+**Subcommands:**
+
+| Subcommand | Description |
+|------------|-------------|
+| `setup` | Run or re-run the guided plugin setup |
+| `reload` | Reload plugin configuration and messages |
+| `status` | Show plugin status and active modules |
+| `modules` | List loaded modules and their state |
+| `debug` | Toggle or inspect debug output |
+| `admin <add\|remove> <discordID>` | Grant or revoke bot admin privileges for a Discord user |
+| `export` | Export plugin data |
+| `help` | Show in-game admin help |
+
+**Examples:**
+```bash
+/xdiscord reload
+/xdiscord admin add 123456789012345678
+```
+
+## Broadcasting
+
+### `/announce`
+
+Broadcast a message to Discord and in-game chat simultaneously.
+
+```bash
+/announce <message>
+```
+
+**Permission:** `xdiscord.announce` (default: op)
+
+**Behavior:**
+- Sends the message to the configured Discord channel and to all online players
+- Useful for server-wide notices and events
+
+**Example:**
+```bash
+/announce Server restart in 10 minutes
+```
+
+## Console Execution
+
+### `/discordconsole`
+
+Execute a command as console from in-game.
+
+```bash
+/discordconsole <command>
+```
+
+**Aliases:** `dconsole`
+
+**Permission:** `xdiscord.console` (default: **false**)
+
+<Callout type="warning">
+  `/discordconsole` runs the given command with full console privileges. The `xdiscord.console` permission defaults to **false** and must be granted explicitly. Only grant it to fully trusted staff — any holder can run arbitrary server commands.
+</Callout>
+
+**Example:**
+```bash
+/discordconsole say Hello from Discord
+```
+
+## Embeds
+
+### `/embed`
+
+Send a custom embed to a Discord channel.
+
+```bash
+/embed <channel> <title> <description>
+```
+
+**Aliases:** `dembed`
+
+**Permission:** `xdiscord.embed` (default: op)
+
+**Behavior:**
+- Posts a rich embed to the named channel
+- Channel must be visible to the bot
+
+**Example:**
+```bash
+/embed #announcements "Event Tonight" "Join us at 8pm for the build contest"
+```
+
+## Welcome DM Module
+
+### `/welcomedm`
+
+Test and manage the Welcome DM module.
+
+```bash
+/welcomedm <test|reload|help>
+```
+
+**Permission:** `xdiscord.admin`
+
+**Behavior:**
+- `test` — send the welcome DM to yourself to preview it
+- `reload` — reload Welcome DM configuration
+- `help` — show module help
+
+**Example:**
+```bash
+/welcomedm test
+```
+
+## Next Steps
+
+<Card title="Discord Commands" icon="message-circle" href="/xdiscord/commands/discord">
+Slash commands available inside Discord.
+</Card>
+
+<Card title="Permissions Reference" icon="key" href="/xdiscord/commands/permissions">
+Complete permission nodes and defaults.
+</Card>

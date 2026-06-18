@@ -1,0 +1,144 @@
+---
+title: "Developer Documentation"
+description: "Build integrations and custom modules on top of XDiscordUltimate."
+icon: 'code'
+---
+
+# XDiscordUltimate Developer Documentation
+
+Technical documentation for developers integrating with XDiscordUltimate, querying verified accounts, listening to the event bus, or writing custom modules.
+
+## What You Can Do
+
+<Columns cols={2}>
+<Card title="Architecture" icon="building-2" href="/xdiscord/developers/architecture">
+How the core, module system, data layer, and event bus fit together.
+</Card>
+
+<Card title="Building from Source" icon="hammer" href="/xdiscord/developers/building">
+Clone, compile with Gradle, and locate the shaded JAR.
+</Card>
+
+<Card title="Writing Modules" icon="blocks" href="/xdiscord/developers/modules">
+Extend the `Module` abstraction to add your own Discord features.
+</Card>
+
+<Card title="API Overview" icon="book" href="/xdiscord/api/overview">
+The public API surface: database, events, managers, and placeholders.
+</Card>
+</Columns>
+
+## Entry Point
+
+XDiscordUltimate is a standard Bukkit plugin. The main class is a singleton accessed statically:
+
+```java
+import com.xreatlabs.xdiscordultimate.XDiscordUltimate;
+
+XDiscordUltimate plugin = XDiscordUltimate.getInstance();
+```
+
+From the singleton you reach every subsystem through getters: `getConfigManager()`, `getMessageManager()`, `getAdminUtils()`, `getEmbedUtils()`, `getDatabaseManager()`, `getModuleManager()`, `getDiscordManager()`, `getHelpGUI()`, plus the optional hooks `getLuckPerms()`, `isLuckPermsEnabled()`, `isPlaceholderAPIEnabled()`, `parsePlaceholders(String, Player)`, and `getStartTime()`.
+
+## Hello, Developer
+
+The smallest useful integration looks up the Discord ID linked to a Minecraft player. The `DatabaseManager` returns a `CompletableFuture` for every read/write, so never block the main thread waiting for it.
+
+```java
+import com.xreatlabs.xdiscordultimate.XDiscordUltimate;
+import org.bukkit.entity.Player;
+
+public void greetLinkedPlayer(Player player) {
+    XDiscordUltimate plugin = XDiscordUltimate.getInstance();
+
+    plugin.getDatabaseManager()
+          .getDiscordId(player.getUniqueId())
+          .thenAccept(discordId -> {
+              if (discordId != null) {
+                  plugin.getLogger().info(
+                      player.getName() + " is linked to Discord ID " + discordId);
+              }
+          });
+}
+```
+
+For reactive behavior, register a listener on the event bus:
+
+```java
+import com.xreatlabs.xdiscordultimate.events.XDiscordEventBus;
+import com.xreatlabs.xdiscordultimate.events.PlayerVerifiedEvent;
+
+public class MyIntegration extends JavaPlugin {
+
+    private final Object listener = new Object() {
+        public void onVerify(PlayerVerifiedEvent event) {
+            getLogger().info(event.getPlayerName()
+                + " just verified as " + event.getDiscordUsername());
+        }
+    };
+
+    @Override
+    public void onEnable() {
+        XDiscordEventBus.register(listener);
+    }
+
+    @Override
+    public void onDisable() {
+        XDiscordEventBus.unregister(listener);
+    }
+}
+```
+
+The event bus is reflection-based: any method on a registered object whose single parameter matches the published event type is invoked. See [Architecture](/xdiscord/developers/architecture) for the dispatch contract.
+
+## Depending on the Plugin
+
+XDiscordUltimate is not yet published to Maven Central. Depend on it through JitPack against the GitHub repository.
+
+<Callout type="warning">
+The coordinates below point at the GitHub `main` branch. Pin to a released tag (`v1.2.0`) or a specific commit for reproducible builds.
+</Callout>
+
+```gradle
+repositories {
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    compileOnly 'com.github.xreatlabs:XDiscordUltimate:1.2.0'
+}
+```
+
+Maven equivalent:
+
+```xml
+<repositories>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>com.github.xreatlabs</groupId>
+  <artifactId>XDiscordUltimate</artifactId>
+  <version>1.2.0</version>
+  <scope>provided</scope>
+</dependency>
+```
+
+If you need the absolute latest API, [build locally](/xdiscord/developers/building) and install to your local Maven repository with `./gradlew publishToMavenLocal`, then depend on `com.xreatlabs.xdiscordultimate:XDiscordUltimate:1.2.0`.
+
+## Next Steps
+
+<Card title="Architecture" icon="building-2" href="/xdiscord/developers/architecture">
+Understand the core, module system, data layer, and event bus.
+</Card>
+
+<Card title="Writing Modules" icon="blocks" href="/xdiscord/developers/modules">
+Build a feature on the `Module` abstraction.
+</Card>
+
+<Card title="API Overview" icon="book" href="/xdiscord/api/overview">
+Explore the database, event, and manager APIs.
+</Card>

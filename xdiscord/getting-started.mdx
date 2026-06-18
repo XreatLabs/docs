@@ -1,0 +1,174 @@
+---
+title: "Getting Started"
+description: "Quick start guide to get XDiscordUltimate bridging your server and Discord"
+icon: 'rocket'
+---
+
+# Getting Started with XDiscordUltimate
+
+Get XDiscordUltimate connected to your Discord guild in a few minutes. You will need a Discord application with a bot token and privileged intents - see [Bot Setup](/xdiscord/installation/bot-setup) if you do not have one yet.
+
+<Steps>
+<Step title="Prerequisites">
+
+Before installing XDiscordUltimate, ensure you have:
+
+- A **Spigot or Paper** server running **Minecraft 1.16.5-1.21.x**
+- **Java 17 or higher** on the server host
+- A **Discord bot** with its token (create one in the [Developer Portal](https://discord.com/developers/applications))
+- **Server administrator access** (console or `op`)
+- The **guild ID** of the Discord server you want to bridge
+
+</Step>
+
+<Step title="Download">
+
+Download the latest release from [GitHub Releases](https://github.com/xreatlabs/XDiscordUltimate/releases).
+
+<Callout type="info">
+  A single universal JAR works on both Spigot and Paper across all supported Minecraft versions - no per-version or per-platform downloads.
+</Callout>
+
+</Step>
+
+<Step title="Install">
+
+Place the downloaded JAR in your server's `plugins` folder.
+
+```bash
+cp XDiscordUltimate.jar /path/to/server/plugins/
+```
+
+</Step>
+
+<Step title="Configure">
+
+Start the server once to generate the default config at `plugins/XDiscordUltimate/config.yml`, then stop it. Edit the file and set the two required values plus at least one channel ID:
+
+```yaml
+discord:
+  # Required - the bot token from the Developer Portal
+  bot-token: "YOUR_BOT_TOKEN_HERE"
+  # Required - right-click your server in Discord -> Copy ID (Developer Mode must be on)
+  guild-id: "123456789012345678"
+
+features:
+  chat-bridge:
+    enabled: true
+    # Channel ID where in-game chat is mirrored and Discord chat is relayed in
+    chat-channel-id: "123456789012345678"
+```
+
+<Callout type="warning">
+  The plugin will not boot without `discord.bot-token` and `discord.guild-id`. Everything else has safe defaults.
+</Callout>
+
+</Step>
+
+<Step title="Restart Server">
+
+Start the server again. XDiscordUltimate loads its runtime dependencies (JDA, HikariCP, database drivers) via Libby on first boot, so the initial startup takes a few seconds longer than usual.
+
+```bash
+# Stop and restart your server
+```
+
+The Discord bot should come online in your guild within a few seconds.
+
+</Step>
+
+<Step title="First Verification">
+
+To link a Minecraft account to Discord:
+
+1. A player runs `/verify` in-game to receive a one-time code
+2. The player uses the `/verify` slash command in Discord and enters the code
+3. The accounts are linked - the player can now use ticket, stats, and other linked features
+
+See [Verification](/xdiscord/features/verification) for the full flow, including the new `/unlink` command added in 1.2.0.
+
+</Step>
+</Steps>
+
+## Next Steps
+
+<Columns cols={2}>
+<Card
+  title="Bot Setup"
+  icon="bot"
+  href="/xdiscord/installation/bot-setup"
+>
+Create the Discord application and grant the privileged intents the bot needs.
+</Card>
+
+<Card
+  title="Configuration"
+  icon="settings"
+  href="/xdiscord/configuration"
+>
+Tune the 19 feature modules, channels, and database connection.
+</Card>
+
+<Card
+  title="Features"
+  icon="grid"
+  href="/xdiscord/features"
+>
+Browse the full module catalog and enable what you need.
+</Card>
+
+<Card
+  title="First Run Checklist"
+  icon="play"
+  href="/xdiscord/installation/first-run"
+>
+Verify every module is wired up correctly.
+</Card>
+</Columns>
+
+## Troubleshooting
+
+<AccordionGroup>
+<Accordion title="Plugin not loading?">
+
+**Check your server logs** for error messages. Common causes:
+
+- **Java 17+ required.** Run `java -version` on the host. The Gradle build targets Java 16 for compatibility, but the runtime needs 17+.
+- **First-boot delay is normal.** Libby downloads JDA, HikariCP, and the database drivers on first startup. If the server has no internet access on first boot, dependency download fails and the plugin will not enable.
+- **Corrupt JAR.** Re-download from [Releases](https://github.com/xreatlabs/XDiscordUltimate/releases) and verify the file size matches.
+
+</Accordion>
+
+<Accordion title="Discord bot offline?">
+
+The bot shows as offline or never connects:
+
+- Verify `discord.bot-token` is correct and has no trailing whitespace. Reset the token in the Developer Portal if unsure.
+- Enable the three **privileged intents** in the Developer Portal under *Bot > Privileged Gateway Intents*: **MESSAGE CONTENT**, **SERVER MEMBERS**, and **PRESENCE**. The chat bridge, mentions, verification, and activity features all require these.
+- Confirm the bot was invited to the guild matching `discord.guild-id` and is not banned or restricted.
+
+See [Bot Setup](/xdiscord/installation/bot-setup) for the full walkthrough.
+
+</Accordion>
+
+<Accordion title="Players can't verify?">
+
+Linking fails or codes are rejected:
+
+- Confirm the **verification module** is enabled: `features.verification.enabled: true`
+- Ensure the bot has **Manage Roles** and **Manage Nicknames** permissions in the guild so it can apply link roles and re-sync nicknames.
+- Check `features.verification.verify-cooldown-seconds` - players who fail repeatedly hit the cooldown and lockout added in 1.2.0.
+- The bot must be able to read and send DMs to deliver codes if DM delivery is enabled.
+
+</Accordion>
+</AccordionGroup>
+
+## Need Help?
+
+<Card
+  title="Community Support"
+  icon="message-circle"
+  href="https://discord.gg/xreatlabs"
+>
+Join the XreatLabs Discord for community support, or email official@xreatlabs.space.
+</Card>

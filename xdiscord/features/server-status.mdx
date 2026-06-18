@@ -1,0 +1,118 @@
+---
+title: "Server Status"
+description: "Auto-updating Discord embed showing live server metrics"
+icon: 'activity'
+---
+
+# Server Status
+
+The Server Status module posts a single Discord embed that updates itself with live server metrics. Rather than spamming new messages, the bot edits one embed in place every minute with the current player count, TPS, and uptime.
+
+## Overview
+
+Server Status maintains exactly one status message in a channel of your choice. On each tick it edits that message to reflect current server health: players online, max players, TPS, and uptime. The bot stores the message ID so the same embed is updated indefinitely rather than reposted.
+
+<Features>
+  <Feature
+    icon="refresh-cw"
+    title="Edits In Place"
+    description="A single embed is updated each tick — no message spam, no channel clutter."
+  />
+  <Feature
+    icon="users"
+    title="Live Player Count"
+    description="Shows current online players and the server's max player capacity."
+  />
+  <Feature
+    icon="gauge"
+    title="TPS & Uptime"
+    description="Server ticks-per-second and current uptime refresh on every update."
+  />
+  <Feature
+    icon="settings-2"
+    title="Self-Managing Message ID"
+    description="The bot remembers the message it posted and edits it on every interval."
+  />
+  <Feature
+    icon="clock"
+    title="Configurable Interval"
+    description="Update frequency is controlled by update-interval (default 60 seconds)."
+  />
+</Features>
+
+## Configuration
+
+All keys live under `features.server-status` in `plugins/XDiscordUltimate/config.yml`.
+
+```yaml
+features:
+  server-status:
+    enabled: true
+    channel-id: "123456789012345678"
+    update-interval: 60
+    message-id: ""
+```
+
+### Key behavior
+
+- **`channel-id`** — The Discord channel where the status embed lives. Use a dedicated, read-only channel for the cleanest result.
+- **`update-interval`** — Seconds between embed refreshes (default `60`). Lower values give fresher data at the cost of more API calls.
+- **`message-id`** — The ID of the embed the bot edits. Leave empty initially; the plugin populates it after the first post and reuses it on every subsequent tick. You should not normally edit this by hand.
+
+<Callout type="info">
+A core Discord slash command `/status` is also available for on-demand snapshots outside the auto-updating embed.
+</Callout>
+
+## How It Works
+
+On each `update-interval` tick, the bot:
+
+1. Reads the current server metrics — online players, max players, TPS, uptime.
+2. Builds an embed with those values.
+3. Looks up `message-id`. If it exists, the bot **edits** the existing message. If not (first run, or the message was deleted), the bot **posts** a new embed and stores the returned message ID back into `message-id`.
+
+The result is a single, ever-current status panel — no duplicate messages, no manual cleanup.
+
+## Setup
+
+<Steps>
+<Step title="Create a read-only channel">
+
+In Discord, create a dedicated channel for the status embed (for example, `#server-status`) and deny `Send Messages` for `@everyone` so only the bot can post there. A clean, single-purpose channel works best.
+
+</Step>
+<Step title="Set the channel ID">
+
+Copy the channel ID and paste it into `channel-id` in `features.server-status`, then restart or reload the plugin.
+
+```yaml
+features:
+  server-status:
+    enabled: true
+    channel-id: "123456789012345678"
+    update-interval: 60
+    message-id: ""
+```
+
+</Step>
+<Step title="Let it post once">
+
+On the first tick after enabling, the bot posts the initial embed and writes its message ID back into `message-id`. From this point on, the embed is edited in place every `update-interval` seconds.
+
+</Step>
+<Step title="It self-manages from here">
+
+No further configuration is required. If the embed is ever deleted, the bot simply posts a fresh one on the next tick and re-seeds `message-id`. To move the panel to a new channel, update `channel-id` and clear `message-id`.
+
+</Step>
+</Steps>
+
+## Next Steps
+
+<Card title="Player Stats" icon="bar-chart-3" href="/xdiscord/features/stats">
+Track and surface per-player activity and statistics.
+</Card>
+
+<Card title="Configuration" icon="settings" href="/xdiscord/configuration">
+Reference for every module and key in `config.yml`.
+</Card>

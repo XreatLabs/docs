@@ -1,0 +1,148 @@
+---
+title: "Verification"
+description: "Link Discord accounts to Minecraft players with secure codes"
+icon: 'link'
+---
+
+# Verification
+
+The Verification module links a Discord account to a Minecraft player. Once linked, the player receives a Discord role and a LuckPerms group, their nickname is synced, and other modules (reports, whitelist, booster perks) can trust the identity behind the account.
+
+## Overview
+
+Verification uses a one-time code exchange: a Discord user runs `/verify`, the bot DMs them a short code, and the player runs `/verify <code>` in-game to complete the link. Codes are generated with a cryptographically secure RNG and protected by expiry windows, attempt limits, and lockouts.
+
+<Features>
+  <Feature
+    icon="key-round"
+    title="Secure Codes"
+    description="Six-character codes generated with java.security.SecureRandom, expiring after 5 minutes."
+  />
+  <Feature
+    icon="shield-alert"
+    title="Brute-Force Lockout"
+    description="After 5 failed attempts the player is locked out for 300s, with a 5s cooldown added per failure."
+  />
+  <Feature
+    icon="badge-check"
+    title="Role & Group Sync"
+    description="Grants a Discord role and a LuckPerms group automatically on successful verification."
+  />
+  <Feature
+    icon="user-cog"
+    title="Nickname Sync"
+    description="Sets the player's Discord nickname to match their in-game name."
+  />
+  <Feature
+    icon="unlink"
+    title="Self & Admin Unlink"
+    description="Players run /unlink themselves, or admins run /xdiscord unlink <player> to force-remove a link."
+  />
+</Features>
+
+## How Verification Works
+
+The exchange happens across Discord and Minecraft in three steps:
+
+```mermaid
+sequenceDiagram
+    participant D as Discord User
+    participant B as Bot
+    participant P as Minecraft Player
+    participant S as Server
+    D->>B: /verify (slash command)
+    B->>D: DM with 6-char code (expires in 5 min)
+    P->>S: /verify <code> (in-game)
+    S->>D: Grant Verified role + LuckPerms group
+    S->>D: Sync nickname to player name
+    S->>P: Accounts linked confirmation
+```
+
+## Configuration
+
+All keys live under `features.verification` in `plugins/XDiscordUltimate/config.yml`.
+
+```yaml
+features:
+  verification:
+    enabled: true
+    one-time-only: true
+    kick-after-minutes: 10
+    whitelist-mode: false
+    verified-role: "Verified"
+    verified-group: "verified"
+    sync-nickname: true
+    code-length: 6
+    code-expiry-minutes: 5
+    verify-cooldown-seconds: 30
+    failed-attempt-cooldown-seconds: 5
+    max-verify-attempts: 5
+    verify-lockout-seconds: 300
+```
+
+### Key behavior
+
+<AccordionGroup>
+<Accordion title="One-time & whitelist mode">
+
+- **`one-time-only`** — When `true`, a player only verifies once. Subsequent link attempts are rejected.
+- **`whitelist-mode`** — When `true`, only verified players can join the server. Unverified players are denied at login (combine with `kick-after-minutes` for a grace window).
+- **`kick-after-minutes`** — If a player joins but does not verify within this window, they are kicked.
+
+</Accordion>
+<Accordion title="Rewards on success">
+
+- **`verified-role`** — Discord role granted to the linked user (default `Verified`).
+- **`verified-group`** — LuckPerms group applied to the player in-game (default `verified`).
+- **`sync-nickname`** — When `true`, the player's Discord nickname is set to their Minecraft username.
+
+</Accordion>
+<Accordion title="Code & rate-limit tuning">
+
+- **`code-length`** — Number of characters in each code (default `6`).
+- **`code-expiry-minutes`** — How long a code remains valid after it is DM'd (default `5`).
+- **`verify-cooldown-seconds`** — Cooldown applied after a *successful* verification (default `30`).
+- **`failed-attempt-cooldown-seconds`** — Cooldown added after each *failed* attempt (default `5`).
+- **`max-verify-attempts`** — Failed attempts before lockout triggers (default `5`).
+- **`verify-lockout-seconds`** — Lockout duration once the attempt cap is hit (default `300`).
+
+</Accordion>
+</AccordionGroup>
+
+## Commands
+
+```bash
+# Player, in-game — complete verification with the DM'd code
+/verify <code>
+
+# Player, in-game — remove your own link (v1.2.0+)
+/unlink
+
+# Admin — force-remove another player's link
+/xdiscord unlink <player>
+```
+
+`/unlink` (and the admin equivalent) removes the Discord role, revokes the LuckPerms group, and deletes the database link in one operation.
+
+## Security
+
+<Callout type="info">
+Codes are produced by `java.security.SecureRandom`, not a general-purpose `Random`. This makes code values effectively unguessable even if an attacker can observe output timing.
+</Callout>
+
+- **Expiry** — Every code is invalidated after `code-expiry-minutes` (default 5 min). Expired codes cannot be reused.
+- **Attempt throttling** — Each failed `/verify <code>` adds a `failed-attempt-cooldown-seconds` (5s) cooldown before the next attempt is accepted.
+- **Lockout** — After `max-verify-attempts` (5) failures, the player is locked out for `verify-lockout-seconds` (300s). All further attempts during the lockout are rejected.
+- **Per-player state** — Codes are scoped to the requesting Discord user, so a leaked code is only useful to the player it was issued to.
+
+Verification data persists across restarts in two database tables: `verified_users` (established links) and `verification_codes` (pending codes).
+
+## Next Steps
+
+<Card title="Support Tickets" icon="ticket" href="/xdiscord/features/tickets">
+Open private support channels from in-game with `/support`.
+</Card>
+
+<Card title="Permissions" icon="key" href="/xdiscord/commands/permissions">
+Reference for every permission node, including `xdiscord.bypass.filter`.
+</Card>

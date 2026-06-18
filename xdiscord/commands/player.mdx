@@ -1,0 +1,245 @@
+---
+title: "Player Commands"
+description: "In-game commands for verification, support, and player tools"
+icon: 'user'
+---
+
+# Player Commands
+
+In-game commands available to all players by default. Each command lists its syntax, aliases, required permission, and behavior.
+
+## Command Summary
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/verify` | Link your Discord account | `xdiscord.verify` |
+| `/unlink` | Unlink your Discord account | `xdiscord.unlink` |
+| `/support` | Open a support ticket | `xdiscord.support` |
+| `/report` | Report a player | `xdiscord.report` |
+| `/stats` | View player statistics | `xdiscord.support` |
+| `/help` | Open the help GUI | — |
+| `/discord` | Get the Discord invite link | — |
+| `/language` | Change your language preference | `xdiscord.language` |
+| `/whitelist` | Request whitelist access | `xdiscord.whitelist` |
+| `/ip` | View the server address | `xdiscord.ip` |
+
+## Verification
+
+### `/verify`
+
+Link your Discord account using a verification code.
+
+```bash
+/verify <code>
+```
+
+**Aliases:** `link`, `discord`
+
+**Permission:** `xdiscord.verify` (default: true)
+
+**Behavior:**
+- Submits the code issued by the Discord side of the verification flow
+- On success, links your Minecraft account to your Discord identity
+- Required to access gated features when the verification module is enabled
+
+**Example:**
+```bash
+/verify 8f3a92
+```
+
+### `/unlink`
+
+Unlink your Discord account from your Minecraft identity.
+
+```bash
+/unlink
+```
+
+**Permission:** `xdiscord.unlink` (default: true)
+
+**Behavior:**
+- Removes the active Discord link
+- Added in v1.2.0
+- Re-verification is required to restore the link
+
+**Example:**
+```bash
+/unlink
+```
+
+## Support & Reports
+
+### `/support`
+
+Open a support ticket with a message.
+
+```bash
+/support <message>
+```
+
+**Aliases:** `ticket`
+
+**Permission:** `xdiscord.support` (default: true)
+
+**Behavior:**
+- Creates a ticket routed to the configured support channel
+- The message is forwarded to staff for review
+
+**Example:**
+```bash
+/support I'm stuck in the spawn void
+```
+
+### `/report`
+
+Report a player for rule violations.
+
+```bash
+/report <player> <reason>
+```
+
+**Aliases:** `reportplayer`
+
+**Permission:** `xdiscord.report` (default: true)
+
+**Behavior:**
+- Flags the named player to staff with your stated reason
+- Supports offline targets by username
+
+**Example:**
+```bash
+/report Notch cheating in PvP
+```
+
+## Statistics & Help
+
+### `/stats`
+
+View player statistics.
+
+```bash
+/stats [player]
+```
+
+**Aliases:** `playerstats`, `pstats`
+
+**Behavior:**
+- Omit the player argument to view your own stats
+- Specify a player to look up another player
+
+**Example:**
+```bash
+/stats Notch
+```
+
+### `/help`
+
+Open the in-game help GUI.
+
+```bash
+/help [category]
+```
+
+**Aliases:** `xhelp`, `xdhelp`
+
+**Behavior:**
+- Opens a clickable GUI of categories and topics
+- Pass a category to jump directly to that section
+
+**Example:**
+```bash
+/help verification
+```
+
+## Server & Discord
+
+### `/discord`
+
+Get the configured Discord invite link.
+
+```bash
+/discord
+```
+
+**Aliases:** `disc`, `invite`
+
+**Behavior:**
+- Posts the invite URL from the plugin configuration
+
+**Example:**
+```bash
+/discord
+```
+
+### `/language`
+
+Change your language preference.
+
+```bash
+/language [locale]
+```
+
+**Aliases:** `lang`, `locale`
+
+**Permission:** `xdiscord.language` (default: true)
+
+**Behavior:**
+- Sets the locale used for your messages and GUI text
+- Omit the argument to reset to the server default
+
+<Callout type="info">
+  `/language` accepts standard locale codes such as `en_US`, `es_ES`, and `de_DE`. The plugin ships with 20 supported locales.
+</Callout>
+
+**Example:**
+```bash
+/language es_ES
+```
+
+### `/whitelist`
+
+Request whitelist access.
+
+```bash
+/whitelist <username>
+```
+
+**Permission:** `xdiscord.whitelist` (default: true)
+
+**Behavior:**
+- Submits a whitelist request for the given username
+- Request is routed to staff for approval when whitelist requests are enabled
+
+**Example:**
+```bash
+/whitelist Steve
+```
+
+### `/ip`
+
+View the server address.
+
+```bash
+/ip [set <address>]
+```
+
+**Permission:** `xdiscord.ip` (view, default: true); `xdiscord.ip.admin` (set, default: op)
+
+**Behavior:**
+- With no arguments, displays the configured server address
+- `set <address>` updates the address and requires `xdiscord.ip.admin`
+
+**Example:**
+```bash
+/ip
+```
+
+## Next Steps
+
+<Card title="Admin Commands" icon="settings-2" href="/xdiscord/commands/admin">
+Administrative commands for managing the plugin.
+</Card>
+
+<Card title="Permissions Reference" icon="key" href="/xdiscord/commands/permissions">
+Complete permission nodes and defaults.
+</Card>
