@@ -5,3 +5,7 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Unused Mintlify sample pages
+api-reference/
+snippets/snippet-intro.mdx

@@ -25,7 +25,7 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Getting Started",
+            "group": "Get started",
             "pages": [
               "index",
               "guides/choose-a-project",
@@ -33,7 +33,7 @@
             ]
           },
           {
-            "group": "Quick Start Guides",
+            "group": "Quick start guides",
             "pages": [
               "guides/nexauth",
               "guides/xdiscord",
@@ -56,10 +56,9 @@
         "tab": "NexAuth",
         "groups": [
           {
-            "group": "Overview",
+            "group": "Get started",
             "pages": [
               "nexauth/index",
-              "nexauth/getting-started",
               "nexauth/features"
             ]
           },
@@ -74,16 +73,11 @@
             ]
           },
           {
-            "group": "Configuration",
+            "group": "Use NexAuth",
             "pages": [
-              "nexauth/configuration"
-            ]
-          },
-          {
-            "group": "Features",
-            "pages": [
-              "nexauth/features/premium",
+              "nexauth/configuration",
               "nexauth/features/offline",
+              "nexauth/features/premium",
               "nexauth/features/totp",
               "nexauth/features/sessions",
               "nexauth/features/bedrock",
@@ -93,46 +87,51 @@
           {
             "group": "Commands",
             "pages": [
-              "nexauth/commands/auth",
-              "nexauth/commands/account",
-              "nexauth/commands/2fa",
-              "nexauth/commands/premium",
+              "nexauth/commands/player",
               "nexauth/commands/admin",
               "nexauth/commands/permissions"
             ]
           },
           {
-            "group": "For Developers",
+            "group": "Developers",
             "pages": [
-              "nexauth/developers/index",
-              "nexauth/developers/architecture",
-              "nexauth/developers/building",
-              "nexauth/developers/contributing",
-              "nexauth/developers/platforms",
-              "nexauth/developers/limbo"
-            ]
-          },
-          {
-            "group": "API Reference",
-            "pages": [
-              "nexauth/api/overview",
-              "nexauth/api/providers",
-              "nexauth/api/database",
-              "nexauth/api/crypto",
-              "nexauth/api/events",
-              "nexauth/api/integrations"
+              {
+                "group": "API",
+                "icon": "code",
+                "expanded": false,
+                "pages": [
+                  "nexauth/api/overview",
+                  "nexauth/api/providers",
+                  "nexauth/api/database",
+                  "nexauth/api/crypto",
+                  "nexauth/api/events",
+                  "nexauth/api/integrations"
+                ]
+              },
+              {
+                "group": "Source code",
+                "icon": "code-branch",
+                "expanded": false,
+                "pages": [
+                  "nexauth/developers/index",
+                  "nexauth/developers/architecture",
+                  "nexauth/developers/building",
+                  "nexauth/developers/contributing",
+                  "nexauth/developers/platforms",
+                  "nexauth/developers/limbo"
+                ]
+              }
             ]
           }
         ]
       },
       {
-        "tab": "XDiscord",
+        "tab": "XDiscordUltimate",
         "groups": [
           {
-            "group": "Overview",
+            "group": "Get started",
             "pages": [
               "xdiscord/index",
-              "xdiscord/getting-started",
               "xdiscord/features"
             ]
           },
@@ -140,8 +139,8 @@
             "group": "Installation",
             "pages": [
               "xdiscord/installation/overview",
-              "xdiscord/installation/paper",
               "xdiscord/installation/bot-setup",
+              "xdiscord/installation/paper",
               "xdiscord/installation/database",
               "xdiscord/installation/first-run"
             ]
@@ -150,28 +149,56 @@
             "group": "Configuration",
             "pages": [
               "xdiscord/configuration",
-              "xdiscord/messages"
+              "xdiscord/messages",
+              "xdiscord/features/modules"
             ]
           },
           {
             "group": "Features",
             "pages": [
-              "xdiscord/features/chat-bridge",
-              "xdiscord/features/verification",
-              "xdiscord/features/tickets",
-              "xdiscord/features/moderation",
-              "xdiscord/features/role-menus",
-              "xdiscord/features/announcements",
-              "xdiscord/features/booster-perks",
-              "xdiscord/features/server-status",
-              "xdiscord/features/stats",
-              "xdiscord/features/economy",
-              "xdiscord/features/community",
-              "xdiscord/features/admin-alerts",
-              "xdiscord/features/bot-console",
-              "xdiscord/features/server-control",
-              "xdiscord/features/server-logging",
-              "xdiscord/features/modules"
+              {
+                "group": "Chat and community",
+                "icon": "comments",
+                "expanded": false,
+                "pages": [
+                  "xdiscord/features/chat-bridge",
+                  "xdiscord/features/announcements",
+                  "xdiscord/features/role-menus",
+                  "xdiscord/features/booster-perks",
+                  "xdiscord/features/community"
+                ]
+              },
+              {
+                "group": "Accounts and support",
+                "icon": "ticket",
+                "expanded": false,
+                "pages": [
+                  "xdiscord/features/verification",
+                  "xdiscord/features/tickets",
+                  "xdiscord/features/moderation"
+                ]
+              },
+              {
+                "group": "Stats and economy",
+                "icon": "chart-column",
+                "expanded": false,
+                "pages": [
+                  "xdiscord/features/stats",
+                  "xdiscord/features/economy"
+                ]
+              },
+              {
+                "group": "Server and staff",
+                "icon": "server",
+                "expanded": false,
+                "pages": [
+                  "xdiscord/features/server-status",
+                  "xdiscord/features/admin-alerts",
+                  "xdiscord/features/server-logging",
+                  "xdiscord/features/bot-console",
+                  "xdiscord/features/server-control"
+                ]
+              }
             ]
           },
           {
@@ -180,7 +207,8 @@
               "xdiscord/commands/player",
               "xdiscord/commands/admin",
               "xdiscord/commands/discord",
-              "xdiscord/commands/permissions"
+              "xdiscord/commands/permissions",
+              "xdiscord/api/placeholders"
             ]
           },
           {
@@ -190,73 +218,110 @@
             ]
           },
           {
-            "group": "For Developers",
+            "group": "Developers",
             "pages": [
-              "xdiscord/developers/index",
-              "xdiscord/developers/architecture",
-              "xdiscord/developers/building",
-              "xdiscord/developers/modules",
-              "xdiscord/developers/contributing"
-            ]
-          },
-          {
-            "group": "API Reference",
-            "pages": [
-              "xdiscord/api/overview",
-              "xdiscord/api/database",
-              "xdiscord/api/events",
-              "xdiscord/api/placeholders"
+              {
+                "group": "API",
+                "icon": "code",
+                "expanded": false,
+                "pages": [
+                  "xdiscord/api/overview",
+                  "xdiscord/api/database",
+                  "xdiscord/api/events"
+                ]
+              },
+              {
+                "group": "Source code",
+                "icon": "code-branch",
+                "expanded": false,
+                "pages": [
+                  "xdiscord/developers/index",
+                  "xdiscord/developers/architecture",
+                  "xdiscord/developers/modules",
+                  "xdiscord/developers/building",
+                  "xdiscord/developers/contributing"
+                ]
+              }
             ]
           }
         ]
       },
       {
-        "tab": "More Plugins",
+        "tab": "EnderVaults",
         "groups": [
           {
-            "group": "More Plugins",
+            "group": "Get started",
             "pages": [
-              "more-plugins"
+              "endervault/index",
+              "endervault/installation"
             ]
           },
           {
-            "group": "EnderVaults",
+            "group": "Reference",
             "pages": [
-              "endervault/index",
-              "endervault/installation",
               "endervault/configuration",
               "endervault/commands",
               "endervault/mysql"
             ]
-          },
+          }
+        ]
+      },
+      {
+        "tab": "XreatOptimizer",
+        "groups": [
           {
-            "group": "XreatOptimizer",
+            "group": "Get started",
             "pages": [
               "xreatoptimizer/index",
               "xreatoptimizer/installation",
-              "xreatoptimizer/configuration",
-              "xreatoptimizer/commands",
-              "xreatoptimizer/safety",
-              "xreatoptimizer/monitoring",
-              "xreatoptimizer/developers"
+              "xreatoptimizer/safety"
             ]
           },
           {
-            "group": "RevPrac",
+            "group": "Reference",
+            "pages": [
+              "xreatoptimizer/configuration",
+              "xreatoptimizer/commands",
+              "xreatoptimizer/monitoring",
+              "xreatoptimizer/developers"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "RevPrac",
+        "groups": [
+          {
+            "group": "Get started",
             "pages": [
               "revprac/index",
               "revprac/installation",
-              "revprac/arenas-and-kits",
+              "revprac/arenas-and-kits"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
               "revprac/configuration",
               "revprac/commands",
               "revprac/developers"
             ]
-          },
+          }
+        ]
+      },
+      {
+        "tab": "NexLimbo",
+        "groups": [
           {
-            "group": "NexLimbo",
+            "group": "Get started",
             "pages": [
               "nexlimbo/index",
-              "nexlimbo/installation",
+              "nexlimbo/installation"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
               "nexlimbo/configuration",
               "nexlimbo/commands",
               "nexlimbo/developers"
@@ -268,12 +333,22 @@
         "tab": "Helium",
         "groups": [
           {
-            "group": "Helium",
+            "group": "Get started",
             "pages": [
               "helium/index",
-              "helium/installation",
+              "helium/installation"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
               "helium/configuration",
-              "helium/economy",
+              "helium/economy"
+            ]
+          },
+          {
+            "group": "Developers",
+            "pages": [
               "helium/api"
             ]
           }
@@ -291,6 +366,11 @@
           "anchor": "GitHub",
           "href": "https://github.com/XreatLabs",
           "icon": "github"
+        },
+        {
+          "anchor": "Discord",
+          "href": "https://discord.gg/AWFDVKTFus",
+          "icon": "discord"
         }
       ]
     }
@@ -305,7 +385,7 @@
     "primary": {
       "type": "button",
       "label": "Get Started",
-      "href": "/"
+      "href": "/guides/choose-a-project"
     }
   },
   "contextual": {
@@ -324,5 +404,35 @@
       "github": "https://github.com/XreatLabs",
       "linkedin": "https://linkedin.com/company/xreatlabs"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/nexauth/commands/auth",
+      "destination": "/nexauth/commands/player"
+    },
+    {
+      "source": "/nexauth/commands/account",
+      "destination": "/nexauth/commands/player"
+    },
+    {
+      "source": "/nexauth/commands/2fa",
+      "destination": "/nexauth/commands/player"
+    },
+    {
+      "source": "/nexauth/commands/premium",
+      "destination": "/nexauth/commands/player"
+    },
+    {
+      "source": "/nexauth/getting-started",
+      "destination": "/guides/nexauth"
+    },
+    {
+      "source": "/xdiscord/getting-started",
+      "destination": "/guides/xdiscord"
+    },
+    {
+      "source": "/more-plugins",
+      "destination": "/guides/choose-a-project"
+    }
+  ]
 }

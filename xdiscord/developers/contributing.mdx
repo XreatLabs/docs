@@ -1,6 +1,6 @@
 ---
 title: "Contributing"
-description: "How to contribute code, tests, and fixes to XDiscordUltimate."
+description: "Send code, tests and fixes"
 icon: 'code-pull-request'
 ---
 
@@ -54,7 +54,7 @@ The suite uses JUnit 5 and Mockito. If your change touches persistence, add a te
 ./gradlew shadowJar
 ```
 
-Confirm the build completes and the JAR appears at `build/libs/XDiscordUltimate-1.6.0.jar`. See [Building from Source](/xdiscord/developers/building).
+Confirm the build completes and the JAR appears at `build/libs/XDiscordUltimate-1.6.0.jar`. See [Building from source](/xdiscord/developers/building).
 
 </Step>
 
@@ -80,7 +80,7 @@ git push origin feature/broadcast-module
 </Step>
 </Steps>
 
-## Code Standards
+## Code standards
 
 - Compile against **Java 16** source/target (servers may run Java 16); avoid APIs introduced after Java 16.
 - New features are `Module` subclasses under `com.xreatlabs.xdiscordultimate.modules.<name>`, registered in `ModuleManager.loadModules()`.
@@ -91,7 +91,7 @@ git push origin feature/broadcast-module
 - Name things in the existing style: PascalCase types, camelCase methods, `kebab-case` module keys and config paths.
 - Add or update tests for new behavior, and run `./gradlew test` before pushing.
 
-## Security Notes
+## Security notes
 
 <Warning>
 Bot tokens, verification codes, database credentials, and webhook URLs are secrets. Never log them, never include them in exception messages, and never commit them to the repository.
@@ -105,7 +105,7 @@ Bot tokens, verification codes, database credentials, and webhook URLs are secre
 
 If you find a security issue, do **not** open a public issue. Report it privately to **official@xreatlabs.space**.
 
-## Reporting Issues
+## Reporting issues
 
 Non-security bugs and feature requests go through [GitHub Issues](https://github.com/xreatlabs/XDiscordUltimate/issues). A useful report includes:
 
@@ -120,9 +120,9 @@ Non-security bugs and feature requests go through [GitHub Issues](https://github
 
 XDiscordUltimate is released under the [MIT License](https://github.com/xreatlabs/XDiscordUltimate). By submitting a pull request you agree your contributions are licensed under the same terms.
 
-## Next Steps
+## Next steps
 
-<Card title="Building from Source" icon="hammer" href="/xdiscord/developers/building">
+<Card title="Building from source" icon="hammer" href="/xdiscord/developers/building">
 Set up your environment and compile the project.
 </Card>
 

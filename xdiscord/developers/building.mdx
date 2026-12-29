@@ -1,6 +1,6 @@
 ---
-title: "Building from Source"
-description: "Compile XDiscordUltimate from source with Gradle and shadow."
+title: "Building from source"
+description: "Compile XDiscordUltimate with Gradle"
 icon: 'hammer'
 ---
 
@@ -13,7 +13,7 @@ XDiscordUltimate is built with Gradle and the `com.gradleup.shadow` plugin. The 
 - **An IDE** — IntelliJ IDEA recommended
 - **Network access** on first run for Gradle to resolve dependencies
 
-## Build Steps
+## Build steps
 
 <Steps>
 <Step title="Clone the repository">
@@ -117,7 +117,7 @@ shadowJar {
 JDA, HikariCP, and every JDBC driver are declared `compileOnly`. The `libby-bukkit` runtime loader (`LibraryManager`) downloads them at server startup, which keeps the published JAR small and avoids classpath conflicts with other plugins. Only Libby itself is `implementation` and actually shaded into the JAR.
 </Info>
 
-## The `uploadToDiscord` Task
+## The `uploadToDiscord` task
 
 The build defines a convenience task that posts the freshly built JAR to a Discord webhook:
 
@@ -140,7 +140,7 @@ Because `build.finalizedBy uploadToDiscord`, running `./gradlew build` always at
 
 If you want the JAR without the webhook step, use `./gradlew shadowJar` directly — that task has no dependency on `uploadToDiscord`.
 
-## Running Tests
+## Running tests
 
 ```bash
 ./gradlew test
@@ -150,7 +150,7 @@ The test suite uses JUnit 5 (`junit-jupiter`) and Mockito (`mockito-core`). SQLi
 
 Test reports are written to `build/reports/tests/test/index.html`.
 
-## Next Steps
+## Next steps
 
 <Card title="Contributing" icon="code-pull-request" href="/xdiscord/developers/contributing">
 Turn your local build into a pull request.

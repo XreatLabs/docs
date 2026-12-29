@@ -1,12 +1,12 @@
 ---
-title: "Event Bus"
-description: "XDiscordEventBus — reflection-based POJO events for verification and unlinks"
+title: "Event bus"
+description: "React when players link or unlink their account"
 icon: 'radio'
 ---
 
 XDiscordUltimate ships its own lightweight event bus: `com.xreatlabs.xdiscordultimate.events.XDiscordEventBus`. It is **not** the Bukkit event system — there are no `@EventHandler` annotations, no `Listener` interface, and events do not extend `Event`. Listeners are plain objects and events are plain POJOs.
 
-## How Dispatch Works
+## How dispatch works
 
 The bus keeps a `CopyOnWriteArrayList` of listeners. When you call `publish(event)`, it reflects over each listener's declared methods and invokes any method that takes a single argument `isInstance(event)`:
 
@@ -38,7 +38,7 @@ public static void clear();
 public static int getListenerCount();
 ```
 
-## Listening for Verification
+## Listening for verification
 
 The built-in events are `PlayerVerifiedEvent` and `PlayerUnlinkedEvent`. Register your listener object in `onEnable`, unregister it in `onDisable`:
 
@@ -79,7 +79,7 @@ public class MyPlugin extends JavaPlugin {
 }
 ```
 
-### PlayerVerifiedEvent Fields
+### PlayerVerifiedEvent fields
 
 ```java
 public PlayerVerifiedEvent(UUID playerUuid,
@@ -98,7 +98,7 @@ public PlayerVerifiedEvent(UUID playerUuid,
 
 `PlayerUnlinkedEvent` has `getPlayerUuid()`, `getDiscordId()` and `getTimestamp()`. It has no player name.
 
-## Publishing Your Own Events
+## Publishing your own events
 
 Any POJO works. Construct it, publish it, and every registered listener with a matching single-argument method receives it:
 
@@ -124,7 +124,7 @@ XDiscordEventBus.publish(new DonationReceivedEvent(player.getUniqueId(), 5.00));
 Dispatch is **synchronous** and runs on whatever thread called `publish`. Keep handlers fast — no database queries, no blocking I/O, no HTTP. If a handler needs to do slow work, hand it off to your own async task inside the handler and return immediately.
 </Warning>
 
-## Next Steps
+## Next steps
 
 <Card title="Database API" icon="database" href="/xdiscord/api/database">
 Look up linked accounts when an event fires.

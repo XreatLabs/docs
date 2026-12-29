@@ -50,13 +50,20 @@ curl -X POST https://dash.example.com/api/dashboard/users/123456789012345678/coi
 | `PATCH /api/dashboard/servers/:id` | `memory`, `disk`, `cpu`, `name` | Change limits or name |
 | `PATCH /api/dashboard/servers/:id/owner` | `newOwnerId` | Move a server to another user |
 | `POST /api/dashboard/servers/:id/power` | `action`, `pteroKey` | `start`, `stop`, `restart` or `kill` |
+| `POST /api/dashboard/servers/:id/renew` | | [Renew a server](#renew-a-server) |
 | `POST /api/dashboard/servers/:id/backup` | `pteroKey` | Create a backup in Pterodactyl |
 | `DELETE /api/dashboard/servers/:id` | | Delete a server with its files |
 
 `power` and `backup` need a Pterodactyl **client** key (`ptlc_`). Set it as `pterodactyl.clientKey` in `settings.json` or send it as `pteroKey`.
 
+### Renew a server
+
+`renew` adds one renewal period to the expiry date and lifts a suspension for a missed renewal. It does not cost coins. The answer contains `expiresAt` and `unsuspended`.
+
+It returns `409` if the renewal system is off or the server has no expiry date.
+
 <Warning>
-Do not use `POST /api/dashboard/servers/:id/renew` to renew a server. In version 1.0.0 it **reinstalls** the server in Pterodactyl, which can delete its files, and does not change the expiry date. Renew servers at `/admin/servers` instead.
+[Update Helium](/helium/installation#update) before you use `renew`. In copies downloaded before December 30, 2026, it **reinstalls** the server, which can delete its files.
 </Warning>
 
 ## Roles, codes and bans
@@ -94,7 +101,9 @@ Do not use `POST /api/dashboard/servers/:id/renew` to renew a server. In version
 | `401` | No key, or an unknown key |
 | `403` | The key lacks the permission |
 | `404` | User or server not found. Users must have logged in once |
+| `409` | Not possible in this state, for example renewal is off |
 | `501` | No Pterodactyl client key is set |
+| `502` | The panel did not answer correctly |
 
 ## Older API
 

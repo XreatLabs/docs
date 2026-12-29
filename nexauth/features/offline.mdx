@@ -1,5 +1,5 @@
 ---
-title: "Registration and Login"
+title: "Registration and login"
 description: "Password accounts for players in offline mode"
 icon: "key"
 ---
@@ -33,4 +33,4 @@ A reminder appears every `milliseconds-to-refresh-notification`. With `seconds-t
 
 NexAuth stores only a hash, with BCrypt by default. Set a minimum length with `minimum-password-length`, and add passwords nobody may use to `forbidden-passwords.txt`.
 
-Players change their password with `/changepassword <old> <new>`. If they forgot it, staff can use `/nexauth user pass-change <name> <password>`, or players can reset it by [email](/nexauth/commands/account#email) if you set up `mail`.
+Players change their password with `/changepassword <old> <new>`. If they forgot it, staff can use `/nexauth user pass-change <name> <password>`, or players can reset it by [email](/nexauth/commands/player#email) if you set up `mail`.

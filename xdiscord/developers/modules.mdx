@@ -1,12 +1,12 @@
 ---
-title: "Writing Modules"
-description: "Add features to XDiscordUltimate by extending the Module abstraction."
+title: "Writing modules"
+description: "Add your own module"
 icon: 'cubes'
 ---
 
 XDiscordUltimate features are built on a single abstraction: `com.xreatlabs.xdiscordultimate.modules.Module`. A module owns its lifecycle, reads its own `features.<name>` config section, and optionally contributes slash commands and text commands to the Discord bot.
 
-## The `Module` Contract
+## The `Module` contract
 
 Subclass `Module` and pass the plugin into the constructor. Implement the four abstract members; override the lifecycle and command hooks you need.
 
@@ -44,7 +44,7 @@ public class BroadcastModule extends Module {
 
 The public `enable()` / `disable()` methods on `Module` wrap your `onEnable()` / `onDisable()` in try/catch and track the `enabled` flag — the `ModuleManager` calls those, never your lifecycle methods directly.
 
-### Methods You Can Override
+### Methods you can override
 
 | Method | Called When | Default |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ features:
 
 The master feature flag (`features.broadcast.enabled`) is read by `ModuleManager` via `ConfigManager.isFeatureEnabled("broadcast")`; it controls whether the module is enabled at all.
 
-## A Complete, Compilable Module
+## A complete, compilable module
 
 This `BroadcastModule` registers a `/broadcast` slash command and, when invoked, posts the configured message to the configured channel. It reads its message on enable and on `reloadConfig()`.
 
@@ -184,7 +184,7 @@ public class BroadcastModule extends Module {
 Slash commands from every enabled module are consolidated and upserted to Discord once, during `ModuleManager.onDiscordReady()`. Duplicate command names across modules are skipped — name your commands uniquely.
 </Info>
 
-## Declaring Dependencies
+## Declaring dependencies
 
 `@DependsOn` lists the registration keys of modules that must be enabled before this one. `ModuleManager.checkDependencies()` reads the annotation reflectively; if any listed dependency is disabled in config, this module is skipped with a warning.
 
@@ -203,7 +203,7 @@ public @interface DependsOn {
 }
 ```
 
-## Registering a Custom Module
+## Registering a custom module
 
 <Warning>
 There is currently no public runtime API to register a module from an external plugin. `ModuleManager.registerModule(...)` is private, and `loadModules()` hard-codes the 20 built-in modules.
@@ -220,13 +220,13 @@ Add the registration alongside the other `registerModule(...)` calls, before the
 
 For an out-of-tree plugin that needs module-style integration without modifying the source, use the alternatives the public API already exposes:
 
-- **`XDiscordEventBus`** for reactive behavior (see [API Overview](/xdiscord/api/overview)).
+- **`XDiscordEventBus`** for reactive behavior (see [API overview](/xdiscord/api/overview)).
 - **`getDatabaseManager()`** for direct reads/writes of verified-account and stats tables.
 - **`getDiscordManager()`** to attach your own JDA `ListenerAdapter` if you expose JDA on your classpath.
 
 A future release is expected to open module registration to third-party plugins; until then, treat the module list as part of the core build.
 
-## Logging and Feature Flags
+## Logging and feature flags
 
 Use the inherited helpers rather than the raw plugin logger — they prefix every line with the module name and respect the debug flag:
 
@@ -239,7 +239,7 @@ error("JDA rejected the message", throwable);
 
 Always gate side effects behind the feature flag and `isEnabled()` so a disabled module does no work.
 
-## Next Steps
+## Next steps
 
 <Card title="Events" icon="webhook" href="/xdiscord/api/events">
 The event bus your module can publish to and listen on.

@@ -1,6 +1,6 @@
 ---
 title: "Database API"
-description: "DatabaseManager reference — async link state, tickets, moderation, and raw SQL"
+description: "Links, tickets, moderation data and raw SQL"
 icon: 'database'
 ---
 
@@ -10,7 +10,7 @@ icon: 'database'
 DatabaseManager db = XDiscordUltimate.getInstance().getDatabaseManager();
 ```
 
-## Async-First Model
+## Async-first model
 
 Every mutating or lookup operation runs through `executeAsync`, which off-threads the work onto the common pool and hands you back a `CompletableFuture`. The unit of work is the `DatabaseOperation<T>` functional interface:
 
@@ -35,7 +35,7 @@ db.getDiscordId(uuid)
 Database calls in `DatabaseManager` run on the `ForkJoinPool` common pool. Always hop back to the Bukkit scheduler (`Bukkit.getScheduler().runTask(...)`) before touching the Bukkit API from a future's callback.
 </Warning>
 
-## Link State
+## Link state
 
 ### Link an account
 
@@ -123,7 +123,7 @@ if (info != null) {
 
 `LinkedAccountInfo` getters: `getDiscordId()`, `getDiscordName()`, `getMinecraftName()`, `getMinecraftUuid()`, `getLinkedAt()`.
 
-## Tickets, Moderation, and Stats
+## Tickets, moderation, and stats
 
 These helpers cover the rest of the schema:
 
@@ -140,7 +140,7 @@ These helpers cover the rest of the schema:
 | `updatePlayerStats(UUID player, String statType, int increment)` | `CompletableFuture<Void>` | Increment a stat column |
 | `updateDiscordName(String discordId, String newName)` | `CompletableFuture<Boolean>` | Refresh stored display name |
 
-## Raw SQL Escape Hatch
+## Raw SQL escape hatch
 
 For anything the typed methods don't cover, borrow a connection straight from the pool. **Always** close it in a try-with-resources and **always** parameterize user input.
 
@@ -168,7 +168,7 @@ try (Connection conn = db.getConnection();
 Never build SQL with string concatenation. Discord IDs and usernames come from untrusted sources — concatenate and you ship a SQL injection. Use `?` placeholders and the `setXxx` setters, every time.
 </Warning>
 
-## Verification Codes
+## Verification codes
 
 The verification flow stores short-lived codes (sync API — safe because they are only touched from Discord events, which run off the main thread):
 
@@ -201,7 +201,7 @@ XDiscordUltimate creates and migrates these tables on startup:
 | `activity_rewards` | `id`, `discord_id`, `reward_type`, `reward_data`, `claimed`, `created_at`, `claimed_at` |
 | `schema_versions` | `version_key` (PK), `version_value`, `applied_at` |
 
-### Connection Pool
+### Connection pool
 
 All connections come from a HikariCP pool with these settings:
 
@@ -213,12 +213,12 @@ All connections come from a HikariCP pool with these settings:
 | `connectionTimeout` | 30000 ms |
 | `leakDetectionThreshold` | 60000 ms |
 
-## Next Steps
+## Next steps
 
-<Card title="Event Bus" icon="radio" href="/xdiscord/api/events">
+<Card title="Event bus" icon="radio" href="/xdiscord/api/events">
 React to `PlayerVerifiedEvent` instead of polling the database.
 </Card>
 
-<Card title="API Overview" icon="book" href="/xdiscord/api/overview">
+<Card title="API overview" icon="book" href="/xdiscord/api/overview">
 Back to the API introduction and core services.
 </Card>

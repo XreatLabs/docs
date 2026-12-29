@@ -1,12 +1,13 @@
 ---
-title: "API Overview"
-description: "Introduction to the XDiscordUltimate API for developers and integrations"
+title: "API overview"
+sidebarTitle: "Overview"
+description: "Use XDiscordUltimate from your own plugin"
 icon: 'book'
 ---
 
 The XDiscordUltimate API exposes the plugin's core services — database, events, modules, Discord bot, and optional hooks — so your plugin can read linked-account state, react to verification, and integrate with the running Discord guild.
 
-## Getting Started
+## Getting started
 
 ### Dependency
 
@@ -42,7 +43,7 @@ dependencies {
 </dependencies>
 ```
 
-### Basic Usage
+### Basic usage
 
 XDiscordUltimate is a singleton. Grab it with `XDiscordUltimate.getInstance()`, null-check it, then reach for the services you need.
 
@@ -72,7 +73,7 @@ public class MyPlugin extends JavaPlugin {
 Declare XDiscordUltimate as a `depend` or `softdepend` in your `plugin.yml` so it loads before your plugin. Without it, `getInstance()` may return `null` during `onEnable`.
 </Info>
 
-## Core Services
+## Core services
 
 All services hang off the main class via getters:
 
@@ -99,7 +100,7 @@ DiscordManager discord = xdiscord.getDiscordManager();
 boolean hasPapi = xdiscord.isPlaceholderAPIEnabled();
 ```
 
-## Worked Example: Is a Player Linked?
+## Worked example: Is a player linked?
 
 The most common integration question is "is this Minecraft account linked to Discord?" The `DatabaseManager` offers two paths:
 
@@ -133,7 +134,7 @@ String mcName  = db.getMinecraftUuidSync(discordId) != null
 </Tab>
 </Tabs>
 
-## Best Practices
+## Best practices
 
 - Null-check `XDiscordUltimate.getInstance()` before touching any service.
 - Never block the main thread for database work — use the `CompletableFuture` APIs.
@@ -141,13 +142,13 @@ String mcName  = db.getMinecraftUuidSync(discordId) != null
 - Register/unregister event listeners in `onEnable`/`onDisable` to avoid leaks on reload.
 - Guard LuckPerms and PlaceholderAPI usage with the `isEnabled()` checks — they are optional.
 
-## Next Steps
+## Next steps
 
 <Card title="Database API" icon="database" href="/xdiscord/api/database">
 Link state, tickets, moderation, stats, and raw SQL access.
 </Card>
 
-<Card title="Event Bus" icon="radio" href="/xdiscord/api/events">
+<Card title="Event bus" icon="radio" href="/xdiscord/api/events">
 Listen for `PlayerVerifiedEvent` and publish your own events.
 </Card>
 

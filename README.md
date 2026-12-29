@@ -46,6 +46,7 @@ This installs our documentation skill for AI tools like Claude Code, Cursor, and
 
 | Project | Folder |
 | --- | --- |
+| Quick start guides | `guides/` |
 | [NexAuth](https://github.com/XreatLabs/NexAuth) - login and registration | `nexauth/` |
 | [XDiscordUltimate](https://github.com/XreatLabs/XDiscordUltimate) - Discord integration | `xdiscord/` |
 | [EnderVaults](https://github.com/XreatLabs/EnderVault) - extra ender chests | `endervault/` |
