@@ -4,8 +4,6 @@ description: "Add features to XDiscordUltimate by extending the Module abstracti
 icon: 'blocks'
 ---
 
-# Writing a Custom Module
-
 XDiscordUltimate features are built on a single abstraction: `com.xreatlabs.xdiscordultimate.modules.Module`. A module owns its lifecycle, reads its own `features.<name>` config section, and optionally contributes slash commands and text commands to the Discord bot.
 
 ## The `Module` Contract
@@ -166,7 +164,7 @@ public class BroadcastModule extends Module {
         }
 
         TextChannel channel = plugin.getDiscordManager()
-                                    .getJda()
+                                    .getJDA()
                                     .getTextChannelById(channelId);
         if (channel == null) {
             event.reply("Configured channel not found.").setEphemeral(true).queue();
@@ -182,9 +180,9 @@ public class BroadcastModule extends Module {
 }
 ```
 
-<Callout type="info">
+<Info>
 Slash commands from every enabled module are consolidated and upserted to Discord once, during `ModuleManager.onDiscordReady()`. Duplicate command names across modules are skipped — name your commands uniquely.
-</Callout>
+</Info>
 
 ## Declaring Dependencies
 
@@ -207,9 +205,9 @@ public @interface DependsOn {
 
 ## Registering a Custom Module
 
-<Callout type="warning">
-There is currently no public runtime API to register a module from an external plugin. `ModuleManager.registerModule(...)` is private, and `loadModules()` hard-codes the 19 built-in modules.
-</Callout>
+<Warning>
+There is currently no public runtime API to register a module from an external plugin. `ModuleManager.registerModule(...)` is private, and `loadModules()` hard-codes the 20 built-in modules.
+</Warning>
 
 To wire a new module in today, it must be registered in source — either inside the XDiscordUltimate codebase or via a fork:
 

@@ -4,8 +4,6 @@ description: "DatabaseManager reference — async link state, tickets, moderatio
 icon: 'database'
 ---
 
-# Database API
-
 `DatabaseManager` (`com.xreatlabs.xdiscordultimate.database.DatabaseManager`) is your gateway to link state, support tickets, moderation logs, and player stats. It is backed by a HikariCP connection pool and an async-first execution model — never talk to it synchronously on the main thread.
 
 ```java
@@ -33,9 +31,9 @@ db.getDiscordId(uuid)
     .exceptionally(ex -> { ex.printStackTrace(); return null; });
 ```
 
-<Callout type="warning">
+<Warning>
 Database calls in `DatabaseManager` run on the `ForkJoinPool` common pool. Always hop back to the Bukkit scheduler (`Bukkit.getScheduler().runTask(...)`) before touching the Bukkit API from a future's callback.
-</Callout>
+</Warning>
 
 ## Link State
 
@@ -166,9 +164,9 @@ try (Connection conn = db.getConnection();
 }
 ```
 
-<Callout type="warning">
+<Warning>
 Never build SQL with string concatenation. Discord IDs and usernames come from untrusted sources — concatenate and you ship a SQL injection. Use `?` placeholders and the `setXxx` setters, every time.
-</Callout>
+</Warning>
 
 ## Verification Codes
 
@@ -196,9 +194,9 @@ XDiscordUltimate creates and migrates these tables on startup:
 | --- | --- |
 | `verified_users` | `minecraft_uuid` (PK), `discord_id` (UNIQUE), `verified_at`, `minecraft_name`, `discord_name` |
 | `verification_codes` | `discord_id` (PK), `code` (UNIQUE), `username`, `created_at`, `expires_at` |
-| `tickets` | `id`, `minecraft_uuid`, `discord_channel_id`, `status`, `created_at`, `closed_at`, `subject` |
-| `ticket_messages` | `id`, `ticket_id`, `sender_uuid`, `sender_type`, `sent_at` |
-| `moderation_logs` | `id`, `action_type`, `moderator_uuid`, `reason`, `timestamp`, `expires_at`, `active` |
+| `tickets` | `id`, `minecraft_uuid`, `discord_channel_id`, `status`, `handled_by`, `first_response_seconds`, `rating`, `created_at`, `closed_at`, `subject` |
+| `ticket_messages` | `id`, `ticket_id`, `sender_uuid`, `sender_type`, `message`, `sent_at` |
+| `moderation_logs` | `id`, `action_type`, `target_uuid`, `moderator_uuid`, `reason`, `timestamp`, `expires_at`, `active` |
 | `player_stats` | `minecraft_uuid` (PK), `joins`, `messages_sent`, `deaths`, `playtime_minutes`, `last_seen`, `first_join` |
 | `activity_rewards` | `id`, `discord_id`, `reward_type`, `reward_data`, `claimed`, `created_at`, `claimed_at` |
 | `schema_versions` | `version_key` (PK), `version_value`, `applied_at` |

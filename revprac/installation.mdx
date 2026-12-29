@@ -1,0 +1,60 @@
+---
+title: "Installation"
+description: "Build RevPrac and run your first match"
+icon: "download"
+---
+
+You need Paper 1.21.11, JDK 21 and Git. The server needs internet access on the first start, because Paper downloads the database libraries.
+
+<Steps>
+  <Step title="Build the jar">
+    ```bash
+    git clone https://github.com/XreatLabs/RevPrac.git
+    cd RevPrac
+    ./gradlew jar
+    ```
+
+    The jar is in `build/libs/`.
+  </Step>
+  <Step title="Install it">
+    Copy the jar into the `plugins` folder and start the server. RevPrac creates its configuration and an SQLite database in its plugin folder.
+  </Step>
+  <Step title="Create an arena">
+    Stand in the middle of the arena and run:
+
+    ```
+    /revprac arena create arena1 30
+    ```
+
+    Then set two different spawn points, see [Arenas and kits](/revprac/arenas-and-kits#spawn-points).
+  </Step>
+  <Step title="Save a kit">
+    Put the items and armor of the kit in your inventory and run:
+
+    ```
+    /revprac kit save sword
+    ```
+  </Step>
+  <Step title="Start a duel">
+    ```
+    /duel OtherPlayer arena1 sword
+    ```
+
+    The other player accepts with `/duel accept YourName`.
+  </Step>
+</Steps>
+
+Run `/revprac status` to see how many arenas and kits are loaded.
+
+## Updating
+
+Stop the server, back up the plugin folder, replace the jar and start again. Database changes are applied on startup.
+
+## Development checks
+
+```bash
+./gradlew spotlessCheck test jar
+./scripts/smoke-run-paper.sh
+```
+
+The second command starts a real Paper server with the plugin.

@@ -1,0 +1,48 @@
+---
+title: "NexLimbo"
+description: "A small limbo server for Velocity, BungeeCord or standalone use"
+icon: "cloud"
+---
+
+A limbo is an almost empty server that uses very little memory. Networks use one as a waiting room, for example while a backend server restarts.
+
+NexLimbo can run by itself or inside your proxy. In the proxy it can start several limbos, each with its own settings.
+
+| | |
+| --- | --- |
+| **Version** | 1.0.0 |
+| **Runs on** | Velocity, BungeeCord or standalone |
+| **Java** | 17 or newer |
+| **Minecraft clients** | 1.7.2 to 1.21.7 |
+| **License** | GPL-3.0 |
+
+<Warning>
+Version 1.0.0 does not know clients newer than 1.21.7. They can only join if something in front of the limbo, such as ViaVersion on the proxy, translates for them.
+</Warning>
+
+<Info>
+[NexAuth](/nexauth) has its own built-in limbo on Velocity. You do not need NexLimbo for it.
+</Info>
+
+## What players see
+
+You can set the dimension, game mode, a join message, a boss bar, a title, the tab list header and footer, and the brand name on the F3 screen. There are no blocks, mobs or commands for players.
+
+<Columns cols={2}>
+  <Card title="Installation" icon="download" href="/nexlimbo/installation">
+    Velocity, BungeeCord and standalone.
+  </Card>
+  <Card title="Configuration" icon="settings" href="/nexlimbo/configuration">
+    Every option of `settings.yml`.
+  </Card>
+  <Card title="Commands" icon="terminal" href="/nexlimbo/commands">
+    Proxy and console commands.
+  </Card>
+  <Card title="Developers" icon="code" href="/nexlimbo/developers">
+    Start a limbo from your own code.
+  </Card>
+</Columns>
+
+## Credits
+
+NexLimbo is based on [NanoLimbo](https://github.com/Nan1t/NanoLimbo) by Nan1t and the proxy plugins by [bivashy](https://github.com/bivashy).

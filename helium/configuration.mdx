@@ -1,0 +1,124 @@
+---
+title: "Configuration"
+description: "Packages, eggs, locations and security in settings.json"
+icon: "settings"
+---
+
+Everything is in `settings.json`. Admins can change many options at `/settings`. Restart Helium after editing the file by hand.
+
+The options below are inside `api.client`, unless the text says otherwise.
+
+## Packages
+
+A package is what a user gets for free. `max` limits what they can have in total, including purchases. RAM and disk are in MB, CPU in percent of one core.
+
+```json
+"packages": {
+  "default": "default",
+  "list": {
+    "default": {
+      "ram": 1024,
+      "disk": 1024,
+      "cpu": 100,
+      "servers": 2,
+      "max": { "ram": 4096, "disk": 10240, "cpu": 200, "servers": 5 }
+    }
+  }
+}
+```
+
+`packages.rolePackages` gives members with a Discord role another package. It needs `bot.token`.
+
+`userMaxResources` sets other limits for single users, by Discord ID. `0` means unlimited.
+
+## Locations
+
+The number is the location ID from Pterodactyl:
+
+```json
+"locations": {
+  "1": { "name": "Germany", "package": null }
+}
+```
+
+## Eggs
+
+Each entry is a server type that users can choose. `nest` and `egg` are the IDs from Pterodactyl.
+
+```json
+"eggs": {
+  "paper": {
+    "display": "Paper",
+    "minimum": { "ram": 1024, "disk": 1024, "cpu": 100 },
+    "maximum": { "ram": null, "disk": null, "cpu": null },
+    "info": {
+      "nest": 1,
+      "egg": 5,
+      "feature_limits": { "databases": 4, "backups": 4 }
+    }
+  }
+}
+```
+
+<Note>
+The IDs differ between panels. Compare them with your own panel before you open the dashboard.
+</Note>
+
+## Users and access
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `allow.newusers` | `true` | New users can sign up |
+| `allow.regen` | `true` | Users can create a new panel password |
+| `allow.server.create`, `modify`, `delete` | `true` | What users can do with their servers |
+| `bot.joinguild` | off | Add users to your Discord server at login |
+| `bot.giverole` | off | Give a Discord role at login |
+| `oauth2.ip.duplicate check` | `false` | Block several accounts from one IP address. Does not work behind Cloudflare |
+| `accountSwitcher` | `true` | Users can switch between their accounts |
+
+At the top level of the file:
+
+| Option | Meaning |
+| --- | --- |
+| `whitelist` | Only the listed Discord IDs can log in |
+| `antivpn` | Blocks VPNs. Needs a key from [proxycheck.io](https://proxycheck.io) |
+| `logging` | Sends user and admin actions to a Discord webhook |
+| `announcement` | Banner on every page |
+| `socialMedia` | Links in the footer |
+
+## Backups
+
+Not in the example file. Add this at the top level for a daily copy of the database and settings:
+
+```json
+"backup": {
+  "enabled": true,
+  "automatic": true,
+  "schedule": "daily",
+  "time": "03:00",
+  "maxBackups": 10,
+  "path": "./backups"
+}
+```
+
+Admins can also create, download and restore backups at `/settings`. These copies do not include the game servers.
+
+## Maintenance page
+
+```json
+"maintenance": {
+  "enabled": true,
+  "title": "Maintenance",
+  "message": "We will be back soon."
+}
+```
+
+This also goes at the top level. Admins can still use the dashboard, and the API keeps working.
+
+## Health checks
+
+`healthMonitoring` checks the panel, the database, disk space and memory. The results are at `/settings`. Set `alerts.webhook` to `true` and add `alerts.webhookUrl` to get messages.
+
+## Webhooks
+
+Create Discord webhooks at `/webhooks` and choose the events: users registered, servers created, modified, deleted or suspended, coins added or spent, resources purchased, and admin actions.

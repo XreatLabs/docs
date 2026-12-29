@@ -1,0 +1,81 @@
+---
+title: "Configuration"
+description: "Options of config.yml"
+icon: "settings"
+---
+
+Restart the server after changing `config.yml`. `/revprac reload registries` only reloads arenas and kits. 20 ticks are one second.
+
+## Matches
+
+```yaml
+matches:
+  duel-request-expiry-seconds: 30
+  countdown-ticks: 100
+  max-duration-ticks: 12000
+  spectators-enabled: true
+```
+
+| Option | Meaning |
+| --- | --- |
+| `duel-request-expiry-seconds` | How long a duel request can be accepted |
+| `countdown-ticks` | Countdown before the fight, 5 seconds by default |
+| `max-duration-ticks` | A match ends without a winner after this time, 10 minutes by default |
+| `spectators-enabled` | Allows `/duel spectate` |
+
+## Queues
+
+```yaml
+queues:
+  matchmaking-period-ticks: 20
+  ranked-base-rating: 1000
+  ticks-per-second: 20
+  ranked-windows:
+    - wait-seconds: 0
+      rating-window: 50
+    - wait-seconds: 10
+      rating-window: 100
+    - wait-seconds: 20
+      rating-window: 150
+    - wait-seconds: 30
+      rating-window: 250
+    - wait-seconds: 45
+      rating-window: 400
+```
+
+`ranked-base-rating` is the rating of new players. `ranked-windows` sets how far apart two ratings may be after a waiting time. With the defaults, a player first meets opponents within 50 points, and within 400 points after 45 seconds.
+
+Ratings use Elo with a K-factor of 32.
+
+## Database
+
+SQLite needs no setup:
+
+```yaml
+storage:
+  backend: sqlite
+  sqlite-path: data/revprac.db
+  pool-maximum-size: 4
+```
+
+For PostgreSQL:
+
+```yaml
+storage:
+  backend: postgresql
+  postgresql:
+    jdbc-url: "jdbc:postgresql://localhost:5432/revprac"
+    username: "revprac"
+    password: "your-password"
+    schema: "public"
+  pool-maximum-size: 4
+```
+
+Changing the backend does not copy existing data.
+
+## Startup
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `bootstrap.fail-fast-on-enable` | `true` | Report a failed start as an error with a stack trace. The plugin is disabled either way |
+| `diagnostics.verbose-lifecycle-logs` | `false` | Log more details on start and stop |

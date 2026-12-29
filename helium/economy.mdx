@@ -1,0 +1,115 @@
+---
+title: "Coins and renewal"
+description: "Store, ways to earn coins, and server renewal"
+icon: "coins"
+---
+
+These options are inside `api.client` in `settings.json`, except the AFK page.
+
+## Store
+
+```json
+"coins": {
+  "enabled": true,
+  "store": {
+    "enabled": true,
+    "ram": { "cost": 300, "per": 1024 },
+    "disk": { "cost": 200, "per": 5120 },
+    "cpu": { "cost": 350, "per": 100 },
+    "servers": { "cost": 100, "per": 2 }
+  }
+}
+```
+
+With these values, 300 coins buy 1024 MB of RAM. Users cannot go above the `max` of their package.
+
+`coins.transfer` lets users send coins to each other. `tax.percentage` of each transfer is removed, 5 by default.
+
+## Earn coins
+
+| Way | Default | Options |
+| --- | --- | --- |
+| AFK page | on | `api.afk`: `coins` every `every` seconds while the page is open. 1 coin per minute by default |
+| Codes | on | Admins create codes for coins and resources |
+| Linkvertise | off | `linkvertise` |
+| RewardsAds | off | `rewardsads` |
+| Joining Discord servers | off | `j4r` |
+| Daily rewards | off | `coins.dailyRewards`, with streaks and milestones |
+| Lottery | off | `coins.lottery` |
+| Marketplace | off | `coins.marketplace`, users trade resources |
+
+<Warning>
+Before you turn on Linkvertise, replace `linkvertise.userId` with your own ID. Otherwise the income goes to someone else's account. Also set `domain` to your dashboard address.
+</Warning>
+
+For RewardsAds you need the platform ID, secret key and reward ID from your RewardsAds account.
+
+## Server renewal
+
+Servers expire and users pay coins to keep them.
+
+<Warning>
+Renewal is **on** in the example file. Servers that are not renewed are suspended and later deleted with all their files. Tell your users, or turn it off before you open the dashboard.
+</Warning>
+
+```json
+"allow": {
+  "renewsuspendsystem": {
+    "enabled": true,
+    "renewalperiod": 30,
+    "renewalcost": 100,
+    "graceperiod": 3,
+    "autosuspend": true,
+    "autorenewal": true,
+    "deletionperiod": 7
+  }
+}
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `renewalperiod` | `30` | Days until a server expires |
+| `renewalcost` | `100` | Coins for one period |
+| `graceperiod` | `3` | Days after that before it is suspended |
+| `autosuspend` | `true` | Suspend servers after the grace period |
+| `autorenewal` | `true` | Users can turn on automatic renewal |
+| `deletionperiod` | `7` | Days after suspension before it is deleted. `0` never deletes |
+
+Admins can change or remove the expiry date of a server at `/admin/servers`.
+
+## Discord role rewards
+
+Users can get coins and resources for having a Discord role, for example for boosting your server.
+
+<Steps>
+  <Step title="Add the role">
+    Open `/discord-roles` and enter the role ID, a name and the rewards.
+  </Step>
+  <Step title="Create an API key">
+    Create one at `/api-keys`. See [API](/helium/api#authentication).
+  </Step>
+  <Step title="Tell Helium about role changes">
+    A Discord bot sends each change to the API:
+
+    ```javascript
+    await fetch("https://dash.example.com/api/dashboard/roles/sync", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer hlm_YOUR_KEY",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        discordId: member.id,
+        roles: [role.id],
+        action: "add"
+      })
+    });
+    ```
+
+    Send `"action": "remove"` when the member loses the role. This takes the rewards back.
+  </Step>
+</Steps>
+
+Send each change only once, because every `add` gives the rewards again.
+
+`bot-examples/discord-role-sync.js` in the repository is a complete bot. In its `axios.create` call, replace the `X-API-Key` header with `Authorization: Bearer YOUR_KEY`. The API does not accept `X-API-Key`.

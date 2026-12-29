@@ -1,0 +1,110 @@
+---
+title: "Installation"
+description: "Run NexLimbo on Velocity, BungeeCord or by itself"
+icon: "download"
+---
+
+Download the jar for your platform from the [releases page](https://github.com/XreatLabs/NexLimbo/releases).
+
+| Platform | File |
+| --- | --- |
+| Velocity | `velocity-1.0.0.jar` |
+| BungeeCord | `bungee-1.0.0.jar` |
+| Standalone | `api-1.0.0.jar` |
+
+<Tabs>
+  <Tab title="Velocity">
+    <Steps>
+      <Step title="Install the plugin">
+        Put the jar in the `plugins` folder of the proxy and restart it.
+      </Step>
+      <Step title="Name your limbo">
+        Open `plugins/nexlimbovelocity/config.yml`. The key is the server name on the proxy:
+
+        ```yaml
+        limbos:
+          lobbylimbo:
+            settingsFolder: lobbylimbo
+        ```
+      </Step>
+      <Step title="Set a port and forwarding">
+        Open `plugins/nexlimbovelocity/lobbylimbo/settings.yml` (created on the next start):
+
+        ```yaml
+        bind:
+          ip: 'localhost'
+          port: 30001
+        infoForwarding:
+          type: MODERN
+          secret: 'contents of forwarding.secret'
+        ```
+
+        Use `MODERN` if `player-info-forwarding-mode` is `modern` in `velocity.toml`.
+      </Step>
+      <Step title="Restart and test">
+        Restart the proxy and run `/server lobbylimbo`.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="BungeeCord">
+    <Steps>
+      <Step title="Install the plugin">
+        Put the jar in the `plugins` folder of the proxy and restart it.
+      </Step>
+      <Step title="Name your limbo">
+        Open `plugins/NexLimboBungee/config.yml`. The key is the server name on the proxy:
+
+        ```yaml
+        limbos:
+          lobbylimbo:
+            motd: 'Hi'
+            restricted: false
+            settingsFolder: lobbylimbo
+        ```
+      </Step>
+      <Step title="Set a port and forwarding">
+        Open `plugins/NexLimboBungee/lobbylimbo/settings.yml` (created on the next start):
+
+        ```yaml
+        bind:
+          ip: 'localhost'
+          port: 30001
+        infoForwarding:
+          type: LEGACY
+        ```
+
+        Use `LEGACY` if `ip_forward` is `true` in the BungeeCord config.
+      </Step>
+      <Step title="Restart and test">
+        Restart the proxy and run `/server lobbylimbo`.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Standalone">
+    <Steps>
+      <Step title="Start it once">
+        Put the jar in an empty folder and run:
+
+        ```bash
+        java -jar api-1.0.0.jar
+        ```
+
+        It creates `settings.yml`.
+      </Step>
+      <Step title="Edit the settings">
+        Set `bind` to the address and port you want. Behind a proxy, also set [`infoForwarding`](/nexlimbo/configuration#forwarding).
+      </Step>
+      <Step title="Restart it">
+        Type `stop`, start it again, and add the address to your proxy's server list.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+<Note>
+In the proxy, NexLimbo adds its limbos to the server list itself. Do not add them to `velocity.toml` or the BungeeCord config as well. Every limbo needs its own port.
+</Note>
+
+<Warning>
+Do not open the limbo's port to the internet. Keep `bind.ip` on `localhost`, or allow only your proxy in the firewall.
+</Warning>

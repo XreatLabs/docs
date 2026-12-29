@@ -1,109 +1,122 @@
 ---
-title: "Player Stats & Leaderboards"
-description: "Track player activity and broadcast a live leaderboard embed to Discord"
-icon: 'bar-chart'
+title: "Player Stats"
+description: "Track, format and display player statistics in Minecraft and Discord"
+icon: "chart-column"
 ---
 
-# Player Stats & Leaderboards
+Tracks per-player statistics, shows them via `/stats` and PlaceholderAPI, and powers leaderboard and rank placeholders.
 
-XDiscordUltimate automatically tracks player activity and can publish a live, auto-updating leaderboard embed to a Discord channel. Two modules work together here: `player-stats` (collection) and `leaderboard` (presentation).
+## Tracked stats
 
-<Features>
-  <Feature
-    icon="line-chart"
-    title="Automatic tracking"
-    description="Joins, messages, deaths, and playtime are recorded with no player action required."
-  />
-  <Feature
-    icon="search"
-    title="Discord lookup"
-    description="Query any player's stats from Discord with a slash command."
-  />
-  <Feature
-    icon="trophy"
-    title="Live leaderboard embed"
-    description="A single embed edited in place every update interval — no chat spam."
-  />
-  <Feature
-    icon="sliders-horizontal"
-    title="Top-N configurable"
-    description="Choose how many players appear and which stat the leaderboard ranks."
-  />
-</Features>
+In display order: `kills`, `deaths`, `kd-ratio`, `mob-kills`, `playtime`, `blocks-broken`, `blocks-placed`, `damage-dealt`, `damage-taken`, `distance-walked`, `jumps`, `fish-caught`, `items-crafted`, `advancements`.
 
-## What's Tracked
+Data is recorded in the plugin database as players join, chat, die, and complete advancements.
 
-The `player-stats` module writes to the `player_stats` table. Each row holds:
+## Configuration
 
-| Field | Description |
+Keys under `features.player-stats`:
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `enabled` | `true` | Enables the module. |
+| `use-placeholderapi` | `true` | Use PlaceholderAPI in stats texts and for lines with a `placeholder`. |
+| `thousands-separator`, `thousands-symbol` | `true`, `","` | Format large numbers. |
+| `kd-decimals` | `2` | Decimals for the K/D ratio (clamped to 0-6). |
+| `playtime-format` | `"auto"` | `auto`, `clock`, `hours`, `minutes`, or a pattern such as `"{d} days {h} hours {m} min"`. |
+| `distance-unit` | `auto` | `auto`, `blocks`, `m`, `km` or `miles`. |
+| `empty-value` | `"N/A"` | Shown when there is no value. |
+| `hide-empty` | `false` | Leave out lines without a value. |
+| `order` | `[]` | Lines to show first. The others follow. |
+| `minecraft.show-rank` | `false` | Show the rank in Minecraft too. |
+| `minecraft.custom-line` | see config.yml | Text of your own lines, with `%label%` and `%value%`. |
+| `minecraft.layout` | `[]` | Write the whole message of `/stats` yourself, see below. |
+| `show-rank` | `true` | Append the player rank to values. |
+| `rank-format` | `"%value% (#%rank%)"` | Format used when `show-rank` is true. |
+| `top-cache-minutes` | `10` | Minutes between leaderboard cache refreshes. |
+| `snapshots.auto-reset` | `true` | Reset weekly and monthly snapshots after 7 or 30 days. |
+| `weekly-winners.enabled` | `false` | Post who gained the most when the weekly snapshot resets. |
+| `weekly-winners.channel` | `""` | Channel ID (preferred) or name. |
+| `weekly-winners.stats` | see config.yml | Any stat except `kd-ratio` and `advancements`. |
+| `weekly-winners.top` | `3` | Players per stat (1-10). |
+| `weekly-winners.title`, `weekly-winners.color` | see config.yml | Title and color of the message. |
+| `embed.style` | `fields` | `fields` shows text, `card` a picture with the player's head. |
+| `embed.*` | see config.yml | The embed: title, url, description, color, author, footer, thumbnail, image, timestamp, inline-fields, and own `fields`. |
+| `embed.show-stats` | `true` | Show the lines as fields. Turn it off to write everything in the description. |
+| `lines.<stat>.enabled` | `true` | Toggle a stat line. |
+| `lines.<stat>.label` | label with emoji | Label used in-game and as the Discord field name. |
+| `tab.enabled` | `false` | Text above and below the player list. |
+| `tab.header`, `tab.footer` | see config.yml | Tab text. Takes the same placeholders as a layout, and `%rank%` for the rank in kills. |
+| `tab.update-seconds` | `30` | Tab refresh interval (minimum 5). |
+
+A `lines` entry may also be a plain boolean instead of a section.
+
+## Your own lines
+
+Add an entry with any other id to `lines`. Its value comes from PlaceholderAPI or from a statistic of Minecraft:
+
+```yaml
+lines:
+  balance:
+    label: "💰 Balance"
+    placeholder: "%vault_eco_balance_formatted%"
+    format: "$%value%"
+  diamonds:
+    label: "💎 Diamonds Mined"
+    statistic: MINE_BLOCK
+    material: DIAMOND_ORE
+  zombies:
+    label: "🧟 Zombies Killed"
+    statistic: KILL_ENTITY
+    entity: ZOMBIE
+  time-sneaking:
+    label: "Sneaking"
+    statistic: SNEAK_TIME
+    unit: time
+```
+
+| Key | Description |
 | --- | --- |
-| `joins` | Number of times the player has joined the server |
-| `messages_sent` | Total in-game chat messages sent |
-| `deaths` | Total deaths |
-| `playtime_minutes` | Accumulated playtime, in minutes |
-| `first_join` | Timestamp of the player's first join |
-| `last_seen` | Timestamp of the player's most recent activity |
+| `placeholder` | A placeholder of PlaceholderAPI. The plugin or expansion behind it must be installed. |
+| `statistic` | A [statistic](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Statistic.html), with a `material` or `entity` if it needs one. |
+| `unit` | `number`, `time` (value in ticks) or `distance` (value in centimeters). |
+| `format` | Text around the value, with `%value%`. |
+| `message` | The line in Minecraft, with `%label%` and `%value%`. |
+| `inline`, `rank` | Field in one row with others, and whether the rank is shown. |
+
+These keys also work for the built-in lines, so `kills` can show the kills of another plugin. Lines with a `placeholder` have no rank, no top list and no weekly change, because other plugins often only know the values of players who are online. Many placeholders are also empty for offline players.
+
+Your own lines are shown in Minecraft, in Discord, on the card, in `/stats compare` and as `%xdiscord_stats_<id>%`. Lines with a `statistic` also have ranks, top lists and weekly winners.
+
+## Layout
+
+`minecraft.layout`, the texts of `embed` and the `tab` texts can use `%player%`, `%uuid%`, all placeholders of PlaceholderAPI, and for every line `%<id>%`, `%<id>_label%` and `%<id>_rank%`:
+
+```yaml
+minecraft:
+  layout:
+    - "<gradient:#FFAA00:#FF5555>%player%</gradient> &7%vault_rank%"
+    - "&7Kills: &f%kills% &8(#%kills_rank%) &7Deaths: &f%deaths%"
+    - "&7Balance: &a%balance%"
+```
 
 ## Commands
 
-```bash
-# In-game
-/stats [player]          # Show stats for yourself or another player
-                          # Aliases: /playerstats, /pstats
-```
+- `/stats [player]` - view stats. Aliases: `/playerstats`, `/pstats`.
+- `/xdiscord stats snapshot <weekly|monthly>` - force a snapshot update.
+- `/xdiscord stats reset <weekly|monthly>` - reset snapshot values.
 
-```bash
-# Discord
-/stats [player]          # Same lookup, from your Discord server
-```
+Discord: `/stats` slash command.
 
-Omit the player argument to view your own stats.
+## Notes
 
-## Player Stats Configuration
+- Stat ids use hyphens in placeholders, for example `%xdiscord_stats_kd-ratio%`.
+- Top placeholders are served from a cache refreshed every `top-cache-minutes`.
+- Weekly and monthly values show change since the last snapshot and reset automatically when `snapshots.auto-reset` is true.
+- The head on the card comes from minotar.net, like the thumbnail. Without it the card has no head.
+- `/xdiscord stats reset weekly` does not post the winners.
+- Disabling a line hides it from stats output but does not stop data collection.
 
-The `player-stats` module only needs an enable toggle — tracking is fully automatic.
+## Related
 
-```yaml
-features:
-  player-stats:
-    # Track joins, messages, deaths, playtime, first/last seen in the player_stats table.
-    enabled: true
-```
-
-## Leaderboard Configuration
-
-The `leaderboard` module edits a single embed in place on each `update-interval`, using data from the `player_stats` table.
-
-```yaml
-features:
-  leaderboard:
-    enabled: true
-    # Channel that holds the leaderboard embed.
-    channel-id: "1234567890123456789"
-    # Message ID of the embed to edit. The bot will update this message in place.
-    message-id: "1234567890123456789"
-    # Seconds between leaderboard refreshes.
-    update-interval: 300
-    # How many players to display.
-    top-players: 10
-    # Stat used to rank players (e.g. KILLS, DEATHS, PLAYTIME).
-    default-type: "KILLS"
-    # Optional custom thumbnail URL for the embed.
-    custom-thumbnail: ""
-```
-
-<Callout type="tip">
-The bot edits the same message every interval rather than posting a new one. Point `message-id` at an existing message the bot has permission to edit, and the leaderboard will never clutter your channel.
-</Callout>
-
-## Next Steps
-
-<Columns cols={2}>
-<Card title="Economy Bridge" icon="coins" href="/xdiscord/features/economy">
-Link Discord users to in-game balances via Vault.
-</Card>
-
-<Card title="Database" icon="database" href="/xdiscord/api/database">
-Read the schema backing `player_stats` and other modules.
-</Card>
-</Columns>
+- [Placeholders](/xdiscord/api/placeholders)
+- [Leaderboard and other community modules](/xdiscord/features/community)

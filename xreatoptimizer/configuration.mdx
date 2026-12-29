@@ -1,0 +1,369 @@
+---
+title: "Configuration"
+description: "Options of config.yml and worlds.yml"
+icon: "settings"
+---
+
+The file is `plugins/XreatOptimizer/config.yml`. Run `/xreatopt reload` after a change. The web dashboard, Prometheus and JFR need a restart.
+
+## Profile
+
+`general.initial_profile` is `AUTO` by default. Set it to `LIGHT`, `NORMAL`, `AGGRESSIVE` or `EMERGENCY` to keep one profile.
+
+`optimization.mspt_thresholds` sets the tick time up to which each profile is used:
+
+```yaml
+optimization:
+  mspt_thresholds:
+    light: 40
+    normal: 47
+    aggressive: 60
+```
+
+Lower numbers make the plugin act earlier.
+
+`level2_control.recovery_cooldown_seconds` is how long the load must stay lower before the limits relax by one profile.
+
+## Distances and mob caps
+
+```yaml
+dynamic_simulation_distance:
+  enabled: true
+  min: 4
+  normal: 8
+  aggressive: 6
+  emergency: 4
+
+dynamic_view_distance:
+  enabled: true
+  min: 4
+  normal: 10
+  aggressive: 8
+  emergency: 6
+  excluded_worlds: []
+
+dynamic_mob_caps:
+  enabled: true
+  normal_percent: 100
+  aggressive_percent: 75
+  emergency_percent: 50
+```
+
+These are upper limits. A world that is already set lower stays as it is.
+
+<Note>
+Minecraft 1.16 and 1.17 have no separate simulation distance. There the plugin uses Paper's view distance and no-tick view distance.
+</Note>
+
+## Empty server
+
+`empty_server` lowers the distances when nobody has been online for `delay_seconds`. It ends when a player joins.
+
+## Limits per world
+
+With `entity_limiter.enabled: true`, `worlds.yml` can set a limit for each world:
+
+```yaml
+worlds:
+  world:
+    entity_limiter:
+      max_entities: 800
+  world_nether:
+    entity_limiter:
+      max_entities: -1
+```
+
+`-1` uses `entity_limiter.default_entities_per_world` from `config.yml`.
+
+## Optional features
+
+The [safety guide](/xreatoptimizer/safety#optional-features) explains `chunk_limits`, `travel_speed_limit`, `advanced_entity_optimizer`, `predictive_loading` and the options that delete items. [Monitoring](/xreatoptimizer/monitoring) covers the dashboard, Prometheus and alerts.
+
+## Default file
+
+<Accordion title="config.yml">
+```yaml
+# XreatOptimizer Configuration
+
+general:
+  # AUTO picks a profile from server load. LIGHT, NORMAL, AGGRESSIVE and EMERGENCY keep one profile fixed.
+  initial_profile: AUTO
+  # Silent mode - plugin runs without console spam (only errors shown)
+  quiet_mode: true
+
+# ============================================================================
+# LOAD CONTROL - decides which profile AUTO uses
+# ============================================================================
+# Load is measured in milliseconds of work per tick (MSPT). A tick has 50 ms; above that TPS drops below 20.
+#   up to light       -> LIGHT       nothing is limited, worlds use their own settings
+#   up to normal      -> NORMAL
+#   up to aggressive  -> AGGRESSIVE
+#   above             -> EMERGENCY
+optimization:
+  mspt_thresholds:
+    light: 40
+    normal: 47
+    aggressive: 60
+
+level2_control:
+  # How much a new reading counts against the average (0-1). Only slows down recovery, never the reaction to load.
+  smoothing_alpha: 0.35
+  # Load must stay lower for this long before limits relax by one profile
+  recovery_cooldown_seconds: 30
+  # Share of the heap still in use right after garbage collection
+  moderate_memory_percent: 75.0
+  high_memory_percent: 84.0
+  emergency_memory_percent: 90.0
+  # Above these counts NORMAL becomes AGGRESSIVE. They have no effect while ticks are cheap.
+  entity_pressure_threshold: 4000
+  base_chunk_pressure_threshold: 3000
+  chunk_pressure_per_player: 180
+
+# ============================================================================
+# DYNAMIC DISTANCES - lowered under load, back to normal afterwards
+# ============================================================================
+# These are upper limits. A world is never raised above its own setting from server.properties / spigot.yml.
+# Simulation distance is how far mobs, crops and redstone keep running. Lowering it saves the most work, and players
+# do not see it, so it goes down before the view distance does.
+# Farms further away than the simulation distance pause while the server is overloaded.
+# On Minecraft 1.16 and 1.17 these control Paper's view distance and no-tick view distance.
+dynamic_simulation_distance:
+  enabled: true
+  min: 4
+  normal: 8
+  aggressive: 6
+  emergency: 4
+
+dynamic_view_distance:
+  enabled: true
+  min: 4
+  normal: 10
+  aggressive: 8
+  emergency: 6
+  # Worlds whose distances are left alone. Worlds with "minigame" or "event" in their name are always left alone.
+  excluded_worlds: []
+
+# ============================================================================
+# DYNAMIC MOB CAPS - fewer natural spawns under load
+# ============================================================================
+# Percent of the server's natural mob cap. Existing mobs stay. Spawners, breeding and farm animals are not affected.
+dynamic_mob_caps:
+  enabled: true
+  normal_percent: 100
+  aggressive_percent: 75
+  emergency_percent: 50
+
+# ============================================================================
+# CHUNK LIMITS - stops single chunks from lagging the whole server
+# ============================================================================
+# DISABLED BY DEFAULT - large farms can reach these limits. Use /xreatopt lag to see what your chunks contain.
+# New mobs and vehicles above the limit are refused, existing ones stay. Plugins and commands may exceed it.
+# Set a limit to 0 to switch it off.
+chunk_limits:
+  enabled: false
+  mobs: 60
+  # Minecarts and boats
+  vehicles: 24
+  # Above this, nearby players are warned and the oldest dropped items are removed after the grace period
+  items: 400
+  item_grace_seconds: 60
+
+# ============================================================================
+# TRAVEL SPEED LIMIT - slows elytra and riptide flight while the server is overloaded
+# ============================================================================
+# DISABLED BY DEFAULT - players notice this one. Flight is slowed, never stopped.
+travel_speed_limit:
+  enabled: false
+  mspt_threshold: 50
+  # Rocket flight is about 33 blocks per second
+  max_blocks_per_second: 24
+
+# ============================================================================
+# ENTITY LIMITER - Controls entity spawn blocking
+# ============================================================================
+# DISABLED BY DEFAULT - Enable only if you have severe entity lag issues
+# 
+# When enabled, this will ONLY limit NATURAL mob spawns when world entity count
+# exceeds the per-world limit. It will NEVER affect:
+#   - Player-placed entities (armor stands, item frames, paintings, etc.)
+#   - Vehicles (boats, minecarts of all types)
+#   - Projectiles (arrows, snowballs, eggs, tridents, ender pearls, etc.)
+#   - Player-created entities (iron golems, snow golems, wither, etc.)
+#   - Boss mobs (wither, ender dragon, warden, elder guardian)
+#   - Villagers, wandering traders, allays
+#   - Tamed/tameable animals (wolves, cats, horses, parrots, etc.)
+#   - Named entities
+#   - Spawner spawns, breeding, spawn eggs, or any player-triggered spawns
+#   - Dropped items or experience orbs
+entity_limiter:
+  # Set to true to enable spawn limiting (DISABLED by default for safety)
+  enabled: false
+  # Default maximum entities per world (applies to all worlds)
+  # Entities can spawn freely until this limit is reached
+  default_entities_per_world: 500
+
+# ============================================================================
+# AUTO CLEAR - Automatic projectile cleanup
+# ============================================================================
+# DISABLED BY DEFAULT - enable only if you want old excess arrows cleaned up
+#
+# When enabled, only clears excess arrows / spectral arrows above the threshold.
+auto_clear:
+  enabled: false
+  # Only arrows exceeding this count will be removed (very conservative)
+  arrow_limit: 500
+
+# Chunk pre-generation (/xreatopt pregen). Runs on worker threads and pauses while the server is busy.
+pregen:
+  # Chunks requested at the same time
+  max_concurrent_chunks: 24
+
+# Empty Server Optimization - RAM/CPU reduction when no players online
+empty_server:
+  enabled: true
+  # Wait time before applying optimizations after last player leaves (seconds)
+  delay_seconds: 30
+  # Put the world time back to where it was when the last player left
+  freeze_time: false
+  # Minimum view distance when server is empty
+  min_view_distance: 2
+  # Minimum simulation distance when server is empty
+  min_simulation_distance: 2
+  # Remove dropped items when server is empty (DISABLED by default - can cause item loss!)
+  remove_items: false
+  # Unload far chunks when the server is empty (DISABLED by default - can affect chunk-based contraptions)
+  unload_far_chunks: false
+
+# Seconds between auto_clear runs
+clear_interval_seconds: 600
+
+advanced_entity_optimizer:
+  # Under heavy load (AGGRESSIVE or EMERGENCY), mobs far from every player stop thinking until load drops.
+  # They still fall, float and take damage. Named, tamed, leashed and fighting mobs, bosses, villagers, golems, bees
+  # and sheep are never paused.
+  # Disabled by default - farms that rely on distant mobs walking somewhere slow down.
+  ai_throttling: false
+  # Blocks from the nearest player (at least 32)
+  ai_throttle_distance: 64
+  # Merges equal dropped items lying next to each other. Disabled by default.
+  stack_fusion: false
+
+# Loads existing chunks just beyond the view distance, in the direction fast players are moving
+predictive_loading:
+  enabled: false
+  # Chunks beyond the view distance (1-8)
+  prediction_distance: 3
+  # Blocks per tick. Sprinting is about 0.28, elytra flight 1 and more.
+  min_velocity: 0.5
+
+# Item Drop Removal System
+# DISABLED BY DEFAULT - enable only if you want the plugin to delete old ground items
+# Only affects dropped items, gives countdown warning before removal
+item_removal:
+  enabled: false
+  # Time in seconds before items are removed (600 = 10 minutes)
+  lifetime_seconds: 600
+  # Time in seconds to show countdown warning before removal (10 = last 10 seconds)
+  warning_seconds: 10
+
+# ============================================================================
+# NOTIFICATIONS - Discord webhook alerts
+# ============================================================================
+# Send alerts for important server events to Discord
+notifications:
+  enabled: false
+  # Your Discord webhook URL (right-click channel > Integrations > Webhooks)
+  discord_webhook: ""
+
+  # Event notifications
+  notify_on_lag_spike: true
+  notify_on_memory_pressure: true
+  notify_on_low_tps: true
+  notify_on_start: false
+  notify_on_profile_change: false
+
+  # Customizable thresholds
+  lag_spike_threshold_ms: 100.0      # Minimum ms/tick to trigger notification
+  memory_threshold_percent: 80.0     # Minimum memory % to trigger notification
+  tps_threshold: 15.0                # Maximum TPS to trigger notification
+
+  # Scheduled reports
+  daily_report:
+    enabled: false
+    hour: 0  # Hour of day (0-23) to send report
+
+  weekly_report:
+    enabled: false
+    day: "MONDAY"  # Day of week (MONDAY, TUESDAY, etc.)
+    hour: 0        # Hour of day (0-23) to send report
+
+# ============================================================================
+# WEB DASHBOARD - Real-time performance monitoring
+# ============================================================================
+# Dashboard page:  http://bind_address:port/
+# API endpoints:   /api/stats, /api/history, /api/config, /api/system, /api/logs
+# IMPORTANT: bind_address must be an IP/address that exists on this machine.
+# If you see 'Cannot assign requested address', use 127.0.0.1 or 0.0.0.0.
+web_dashboard:
+  enabled: false
+  # Port to run the web server on
+  port: 8080
+  # 127.0.0.1 = this machine only, 0.0.0.0 = reachable from outside (set auth_token first)
+  bind_address: "127.0.0.1"
+  # Authentication token - set this to restrict dashboard access
+  # The page asks for it once and remembers it for 7 days. Scripts send an Authorization: Bearer YOUR_TOKEN header
+  # Leave empty to disable authentication (NOT recommended for public servers)
+  auth_token: ""
+
+# ============================================================================
+# PROMETHEUS METRICS - Export metrics for monitoring
+# ============================================================================
+# Export server metrics in Prometheus format for monitoring with Grafana
+# Metrics include: TPS, memory usage, entity counts, chunk counts, lag spikes, etc.
+# Access metrics at http://bind_address:port/metrics
+metrics:
+  prometheus:
+    enabled: false
+    # Port to expose metrics on (default: 9090)
+    port: 9090
+    # Bind address (0.0.0.0 = all interfaces, 127.0.0.1 = localhost only)
+    # SECURITY: Use firewall rules if exposing to public networks
+    bind_address: "127.0.0.1"
+
+# ============================================================================
+# PREDICTIVE OPTIMIZATION - acts on a rising load trend
+# ============================================================================
+# Forecasts tick time 30 seconds ahead and lets AUTO raise the profile early. It never changes the chosen profile.
+predictive_optimization:
+  enabled: true
+
+# ============================================================================
+# ANOMALY DETECTION - Real-time issue detection
+# ============================================================================
+# Warns about steadily growing memory, sudden entity growth, TPS drops and similar. It only reports.
+anomaly_detection:
+  enabled: true
+
+# ============================================================================
+# JFR PROFILING - Java Flight Recorder integration
+# ============================================================================
+# Professional-grade profiling for performance analysis (needs disk space)
+# Automatically records detailed performance data during lag spikes
+# Recordings saved to plugins/XreatOptimizer/jfr-recordings/
+jfr:
+  enabled: false
+  # Enable continuous low-overhead recording
+  continuous_recording: true
+
+# ============================================================================
+# Additional safety toggles
+# ============================================================================
+lag_spike_detection:
+  enabled: true
+
+# ============================================================================
+# DEBUG - Debugging options
+# ============================================================================
+debug: false
+```
+</Accordion>

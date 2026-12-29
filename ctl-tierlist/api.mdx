@@ -1,0 +1,126 @@
+---
+title: "CTL TierList API"
+sidebarTitle: "API"
+description: "Read rankings and player profiles"
+icon: "code"
+---
+
+The API is public and read-only. You do not need a key.
+
+```
+https://api.centraltierlist.com
+```
+
+All answers are JSON. Browsers may call it from any website. Rankings are cached for about 5 minutes, so do not ask more often than that.
+
+| Request | Returns |
+| --- | --- |
+| [`GET /rankings/overall/summary`](#overall-ranking) | One page of the overall ranking |
+| [`GET /rankings/overall/search`](#search) | Players whose name matches |
+| [`GET /rankings/overall/around/{name}`](#players-around-someone) | A player and their neighbors |
+| [`GET /api/search_profile/{name}`](#player-profile) | One player |
+| [`GET /rankings/{gamemode}`](#one-gamemode) | The tiers of one gamemode |
+| `GET /testers` | The list of testers |
+| `GET /health` | Whether the API is running |
+
+## Player object
+
+Rankings return players in this form:
+
+```json
+{
+  "rank": 1,
+  "ingameName": "SomePlayer",
+  "region": "EU",
+  "avatar": "https://...",
+  "totalPoints": 250,
+  "title": "...",
+  "ranks": {
+    "Sword": { "rank": "HT1", "retired": false }
+  }
+}
+```
+
+`ranks` only contains the gamemodes in which the player has a tier.
+
+## Overall ranking
+
+```bash
+curl "https://api.centraltierlist.com/rankings/overall/summary?limit=10&offset=0"
+```
+
+| Parameter | Default | Range |
+| --- | --- | --- |
+| `limit` | `100` | 0 to 500 |
+| `offset` | `0` | 0 to 1,000,000 |
+
+Returns `total`, `offset`, `limit` and `players`. To read everything, raise `offset` by `limit` until you reach `total`.
+
+## Search
+
+```bash
+curl "https://api.centraltierlist.com/rankings/overall/search?q=play&limit=5"
+```
+
+`q` needs at least 3 characters. `limit` is 20 by default and at most 50. Returns `query`, `total`, `limit` and `players`.
+
+## Players around someone
+
+```bash
+curl "https://api.centraltierlist.com/rankings/overall/around/SomePlayer?radius=5"
+```
+
+`radius` is the number of players above and below, 25 by default and at most 50. An unknown player returns `404`.
+
+## Player profile
+
+```bash
+curl "https://api.centraltierlist.com/api/search_profile/SomePlayer"
+```
+
+Returns `profile`, `ranks`, `totalPoints`, `title` and `rank`.
+
+## One gamemode
+
+```bash
+curl "https://api.centraltierlist.com/rankings/sword"
+```
+
+Use one of these names. Upper and lower case do not matter.
+
+| Gamemode | Name |
+| --- | --- |
+| Sword | `sword` |
+| Crystal | `cpvp` |
+| Netherite | `netherite` |
+| Potion | `pot` |
+| Mace | `mace` |
+| UHC | `uhc` |
+| Axe | `axe` |
+| SMP | `smp` |
+| DiaSMP | `diasmp` |
+
+Returns `tiers`.
+
+## Errors
+
+Errors have a status of `404` or `500` and a body like this:
+
+```json
+{ "error": "..." }
+```
+
+## Example
+
+```javascript
+const res = await fetch(
+  "https://api.centraltierlist.com/api/search_profile/" + encodeURIComponent(name)
+);
+
+if (res.status === 404) {
+  console.log("Player not found");
+} else {
+  const player = await res.json();
+  console.log(`#${player.rank} with ${player.totalPoints} points`);
+}
+```

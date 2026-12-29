@@ -1,206 +1,51 @@
 ---
-title: "Permissions Reference"
-description: "Complete permission nodes for NexAuth commands and features"
-icon: 'key'
+title: "Permissions"
+description: "Permission nodes for staff"
+icon: "key"
 ---
 
-# Permissions Reference
+The commands for players need no permission. Staff commands do.
 
-Complete list of permission nodes for configuring NexAuth access control.
+<Note>
+Some nodes start with `librepremium`. That prefix comes from the project NexAuth is based on, and it is still the one the plugin checks. `nexauth.user.info`, for example, has no effect.
+</Note>
 
-## Player Permissions
+| Permission | Command |
+| --- | --- |
+| `nexauth.status` | `/nexauth status` |
+| `nexauth.doctor` | `/nexauth doctor` |
+| `nexauth.dump` | `/nexauth dump` |
+| `nexauth.reload` | `/nexauth reload` |
+| `librepremium.reload.configuration` | `/nexauth reload configuration` |
+| `librepremium.reload.messages` | `/nexauth reload messages` |
+| `nexauth.email.test` | `/nexauth email test` |
+| `nexauth.user.alts` | `/nexauth user alts` |
+| `librepremium.user.info` | `/nexauth user info` |
+| `librepremium.user.register` | `/nexauth user register` |
+| `librepremium.user.login` | `/nexauth user login` |
+| `librepremium.user.pass-change` | `/nexauth user pass-change` |
+| `librepremium.user.premium` | `/nexauth user premium` |
+| `librepremium.user.cracked` | `/nexauth user cracked` |
+| `librepremium.user.2faoff` | `/nexauth user 2faoff` |
+| `librepremium.user.setemail` | `/nexauth user setemail` |
+| `librepremium.user.emailoff` | `/nexauth user emailoff` |
+| `librepremium.user.migrate` | `/nexauth user migrate` |
+| `librepremium.user.unregister` | `/nexauth user unregister` |
+| `librepremium.user.delete` | `/nexauth user delete` |
+| `nexauth.limbo.access` | Paper: teleport into the limbo world after login |
 
-### Basic Authentication
+## Example with LuckPerms
 
-```yaml
-nexauth.player.login: true
-nexauth.player.register: true
-nexauth.player.logout: true
-nexauth.player.changepassword: true
-nexauth.player.unregister: true
+On Velocity, use the proxy version of LuckPerms and `/lpv`:
+
+```
+/lpv group helper permission set librepremium.user.info true
+/lpv group admin permission set nexauth.* true
+/lpv group admin permission set librepremium.* true
 ```
 
-### Account Management
+On Paper, use `/lp` instead.
 
-```yaml
-nexauth.player.account.info: true
-nexauth.player.account.email: true
-nexauth.player.account.export: true
-nexauth.player.account.delete: true
-```
-
-### Two-Factor Authentication
-
-```yaml
-nexauth.totp.enable: true
-nexauth.totp.disable: true
-nexauth.totp.verify: true
-nexauth.totp.backup-codes: true
-```
-
-### Premium Features
-
-```yaml
-nexauth.premium.status: true
-nexauth.premium.link: true
-nexauth.premium.unlink: true
-nexauth.premium.skin: true
-```
-
-## Admin Permissions
-
-### Player Management
-
-```yaml
-nexauth.admin.account: true
-nexauth.admin.changepassword: true
-nexauth.admin.unregister: true
-nexauth.admin.account.info: true
-nexauth.admin.account.delete: true
-```
-
-### Session Management
-
-```yaml
-nexauth.admin.sessions: true
-nexauth.admin.sessions.list: true
-nexauth.admin.sessions.revoke: true
-nexauth.admin.sessions.revoke-all: true
-```
-
-### Premium Management
-
-```yaml
-nexauth.admin.premium: true
-nexauth.admin.premium.set: true
-nexauth.admin.premium.check: true
-nexauth.admin.premium.sync: true
-```
-
-### Database Operations
-
-```yaml
-nexauth.admin.database: true
-nexauth.admin.database.backup: true
-nexauth.admin.database.restore: true
-nexauth.admin.database.optimize: true
-```
-
-### Import/Export
-
-```yaml
-nexauth.admin.import: true
-nexauth.admin.export: true
-nexauth.admin.import.*: true  # All import types
-```
-
-### Configuration
-
-```yaml
-nexauth.admin.reload: true
-nexauth.admin.debug: true
-nexauth.admin.stats: true
-```
-
-## Wildcard Permissions
-
-### Full Access
-
-```yaml
-# All player permissions
-nexauth.player.*: true
-
-# All admin permissions
-nexauth.admin.*: true
-
-# All permissions (use carefully)
-nexauth.*: true
-```
-
-## Permission Examples
-
-### Default Player
-
-```yaml
-# Basic authentication
-nexauth.player.login: true
-nexauth.player.register: true
-nexauth.player.logout: true
-nexauth.player.changepassword: true
-
-# Account info
-nexauth.player.account.info: true
-
-# Optional features
-nexauth.totp.enable: true
-nexauth.premium.status: true
-```
-
-### Moderator
-
-```yaml
-# Player permissions
-nexauth.player.*: true
-
-# Limited admin permissions
-nexauth.admin.account.info: true
-nexauth.admin.sessions.list: true
-nexauth.admin.stats: true
-```
-
-### Administrator
-
-```yaml
-# All permissions
-nexauth.*: true
-```
-
-## Configuration Integration
-
-### LuckPerms Example
-
-```yaml
-# groups/default.yml
-permissions:
-  - nexauth.player.login
-  - nexauth.player.register
-  - nexauth.player.logout
-  - nexauth.player.changepassword
-  - nexauth.player.account.info
-
-# groups/admin.yml
-permissions:
-  - nexauth.*
-```
-
-### PermissionsEX Example
-
-```yaml
-groups:
-  default:
-    permissions:
-    - nexauth.player.login
-    - nexauth.player.register
-    - nexauth.player.logout
-    - nexauth.player.changepassword
-  
-  admin:
-    permissions:
-    - nexauth.*
-```
-
-## Best Practices
-
-<Checklist>
-- ✅ Grant minimum required permissions
-- ✅ Use wildcard permissions carefully
-- ✅ Regular permission audits
-- ✅ Document custom permission setups
-- ✅ Test permission changes
-</Checklist>
-
-## Next Steps
-
-<Card title="API Overview" icon="book" href="/nexauth/api/overview">
-Developer API and integration documentation.
-</Card>
+<Warning>
+`librepremium.user.pass-change` and `librepremium.user.login` give access to every account.
+</Warning>

@@ -1,0 +1,44 @@
+---
+title: "Helium"
+description: "Client dashboard for Pterodactyl hosts"
+icon: "server"
+---
+
+Helium is a website for the customers of a [Pterodactyl](https://pterodactyl.io) host. They log in with Discord, create their own servers within the limits you set, and earn coins to buy more resources.
+
+| | |
+| --- | --- |
+| **Version** | 1.0.0 |
+| **Runs on** | Node.js 16 or newer (20 recommended), or Bun |
+| **Database** | SQLite, included |
+| **Needs** | A Pterodactyl panel and a Discord application |
+| **License** | MIT with attribution: keep a link to Helium |
+
+## For customers
+
+- Create, edit and delete servers
+- Earn coins on the AFK page, with Linkvertise or RewardsAds, or with codes
+- Buy RAM, disk, CPU and server slots with coins, and send coins to others
+- Renew servers, by hand or automatically
+
+## For admins
+
+- Packages with resource limits, also by Discord role
+- Rewards for Discord roles, for example for server boosts
+- Server overview, bans, codes, webhooks and API keys
+- Database backups, health checks and a maintenance page
+
+<Columns cols={2}>
+  <Card title="Installation" icon="download" href="/helium/installation">
+    From an empty server to the first login.
+  </Card>
+  <Card title="Configuration" icon="settings" href="/helium/configuration">
+    Packages, eggs, locations and security.
+  </Card>
+  <Card title="Coins and renewal" icon="coins" href="/helium/economy">
+    Store, AFK page and server renewal.
+  </Card>
+  <Card title="API" icon="code" href="/helium/api">
+    Control Helium from a bot.
+  </Card>
+</Columns>

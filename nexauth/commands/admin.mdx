@@ -1,231 +1,48 @@
 ---
-title: "Admin Commands"
-description: "Administrative commands for server management and player administration"
-icon: 'shield'
+title: "Staff Commands"
+description: "Manage accounts and find problems"
+icon: "shield-check"
 ---
 
-# Admin Commands
+All of these work in the console too. The [permissions](/nexauth/commands/permissions) are listed separately.
 
-Administrative commands for managing players, authentication, and server settings.
+## Plugin
 
-## Player Management
+| Command | Description |
+| --- | --- |
+| `/nexauth about` | Version |
+| `/nexauth status` | Current state |
+| `/nexauth doctor` | Checks the configuration, the database and the integrations, and suggests fixes |
+| `/nexauth dump` | Writes a report to `dumps/` for support |
+| `/nexauth reload` | Reloads `config.conf` and `messages.conf` and shows what changed |
+| `/nexauth reload configuration` | Reloads only the configuration |
+| `/nexauth reload messages` | Reloads only the messages |
+| `/nexauth email test <address>` | Sends a test email |
 
-### `/nexauth account`
+<Note>
+A dump lists your servers, plugins and running threads. Read it before you share it in public.
+</Note>
 
-View detailed player account information.
+## Accounts
 
-```bash
-/nexauth account <player>
-```
+| Command | Description |
+| --- | --- |
+| `/nexauth user info <name>` | Show an account |
+| `/nexauth user alts <name>` | Show accounts with the same IP address |
+| `/nexauth user register <name> <password>` | Create an account |
+| `/nexauth user login <name>` | Log a waiting player in |
+| `/nexauth user pass-change <name> <password>` | Set a new password |
+| `/nexauth user premium <name>` | Turn automatic login on |
+| `/nexauth user cracked <name>` | Turn automatic login off |
+| `/nexauth user 2faoff <name>` | Turn 2FA off |
+| `/nexauth user setemail <name> <address>` | Set the email address |
+| `/nexauth user emailoff <name>` | Remove the email address |
+| `/nexauth user migrate <name> <new-name>` | Move the account to another name |
+| `/nexauth user unregister <name>` | Remove the password, so that the player registers again |
+| `/nexauth user delete <name>` | Delete the account |
 
-**Shows:**
-- Account UUID and username
-- Registration date
-- Last login details
-- Premium status
-- 2FA status
-- Session information
-- IP history
+The player must be offline for `migrate`, `unregister` and `delete`, and online for `login`.
 
-### `/nexauth changepassword`
-
-Change a player's password.
-
-```bash
-/nexauth changepassword <player> <new_password>
-```
-
-**Use cases:**
-- Password recovery
-- Forced password changes
-- Compromised account reset
-
-### `/nexauth unregister`
-
-Delete a player's account.
-
-```bash
-/nexauth unregister <player>
-```
-
-**Effects:**
-- Removes account data
-- Invalidates sessions
-- Deletes 2FA data
-- Removes premium links
-
-## Session Management
-
-### `/nexauth sessions`
-
-View and manage active sessions.
-
-```bash
-/nexauth sessions list
-/nexauth sessions revoke <player>
-/nexauth sessions revoke-all
-```
-
-**Features:**
-- List all active sessions
-- Revoke specific player sessions
-- Revoke all server sessions
-- View session details
-
-## Premium Management
-
-### `/nexauth premium`
-
-Manage premium account status.
-
-```bash
-/nexauth premium set <player> true/false
-/nexauth premium check <player>
-/nexauth premium sync
-```
-
-**Operations:**
-- Set premium status manually
-- Check premium verification
-- Sync with Mojang servers
-- Bulk premium updates
-
-## Database Management
-
-### `/nexauth database`
-
-Database operations and maintenance.
-
-```bash
-/nexauth database backup
-/nexauth database restore <file>
-/nexauth database optimize
-/nexauth database cleanup
-```
-
-**Maintenance:**
-- Backup database
-- Restore from backup
-- Optimize tables
-- Clean old data
-
-## Export/Import
-
-### `/nexauth export`
-
-Export player data.
-
-```bash
-/nexauth export all
-/nexauth export players
-/nexauth export sessions
-```
-
-**Formats:** JSON, CSV, SQL
-
-### `/nexauth import`
-
-Import player data from other plugins.
-
-```bash
-/nexauth import authme <file>
-/nexauth import xauth <file>
-/nexauth import csv <file>
-```
-
-**Supported:**
-- AuthMe
-- xAuth
-- LoginSecurity
-- Generic CSV/SQL
-
-## Configuration Commands
-
-### `/nexauth reload`
-
-Reload plugin configuration.
-
-```bash
-/nexauth reload [config/database/messages]
-```
-
-**Options:**
-- `config` - Reload configuration files
-- `database` - Reconnect to database
-- `messages` - Reload language files
-
-### `/nexauth debug`
-
-Enable/disable debug mode.
-
-```bash
-/nexauth debug <level>
-```
-
-**Levels:**
-- `0` - Errors only
-- `1` - Errors and warnings
-- `2` - Add info messages
-- `3` - Full debug output
-
-## Statistics
-
-### `/nexauth stats`
-
-View authentication statistics.
-
-```bash
-/nexauth stats
-```
-
-**Shows:**
-- Total registered players
-- Active sessions
-- Premium player count
-- 2FA enabled accounts
-- Recent authentication attempts
-- Failed login attempts
-
-## Configuration
-
-```yaml
-commands:
-  admin:
-    # Require admin permission
-    permission: "nexauth.admin"
-    
-    # Console-only commands
-    console-only: false
-    
-    # Cooldowns
-    cooldowns:
-      changepassword: 0
-      unregister: 30
-```
-
-## Permissions
-
-```yaml
-nexauth.admin.*: true  # All admin commands
-nexauth.admin.account: true  # View accounts
-nexauth.admin.changepassword: true  # Change passwords
-nexauth.admin.unregister: true  # Delete accounts
-nexauth.admin.sessions: true  # Manage sessions
-nexauth.admin.premium: true  # Manage premium status
-```
-
-## Best Practices
-
-<Checklist>
-- ✅ Use `/nexauth database backup` before bulk operations
-- ✅ Verify player identity before password changes
-- ✅ Monitor `/nexauth stats` for suspicious activity
-- ✅ Keep regular backups of player data
-- ✅ Test import commands on test servers first
-</Checklist>
-
-## Next Steps
-
-<Card title="Permissions Reference" icon="key" href="/nexauth/commands/permissions">
-Complete permission nodes reference.
-</Card>
+<Warning>
+`delete` cannot be undone. `unregister` lets whoever joins next with this name set a new password.
+</Warning>

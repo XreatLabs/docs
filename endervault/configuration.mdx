@@ -1,0 +1,184 @@
+---
+title: "Configuration"
+description: "Vaults, prices, menu and messages"
+icon: "settings"
+---
+
+The file is `plugins/EnderVaults/config.yml`. Run `/ec admin reload` after a change. Only `storage` needs a restart.
+
+## Vaults
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `max-vaults` | `9` | How many vaults a player can own, 1 to 45 |
+| `vault-rows` | `6` | Rows per vault, 1 to 6 |
+| `vault-1-is-enderchest` | `auto` | `true`: vault 1 is the normal ender chest. `false`: the plugin stores it. `auto`: `true` with files, `false` with MySQL |
+| `disabled-worlds` | none | Worlds where vaults cannot be opened |
+| `autosave-minutes` | `5` | How often open vaults are saved |
+
+A smaller `vault-rows` never deletes items. What no longer fits is kept and comes back when there is room.
+
+## Prices
+
+```yaml
+vaults:
+  2:
+    cost-money: 25000
+    cost-coins: 0
+  3:
+    cost-money: 50000
+    cost-coins: 10
+```
+
+- A price of `0` means this currency is not accepted
+- If both prices are `0`, the vault is free
+- A vault without an entry cannot be bought, but `/ec admin give` and permissions still unlock it
+
+Players unlock vaults in order.
+
+## Features
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `open-from-hand` | `true` | Right-click the air with an ender chest to open it |
+| `enderchest-opens-menu` | `true` | A placed ender chest shows the menu to players with more than one vault |
+| `auto-purchase-prompt` | `true` | Offer to buy the next vault when a player tries to open it |
+| `unlock-fireworks` | `true` | Harmless firework when a vault is unlocked |
+| `sounds` | `true` | Play sounds |
+
+## Texts
+
+Titles and messages support `&` colors, and hex colors like `&#ff8800` on Minecraft 1.16 and newer. Titles also support PlaceholderAPI. Set a message to `""` to hide it.
+
+## Default file
+
+<Accordion title="config.yml">
+```yaml
+# EnderVaults Configuration
+# Created by xreatlabs
+
+# Where vaults are stored. Changing this needs a restart.
+storage:
+  # file  = in this plugin's folder
+  # mysql = in a MySQL 5.7+ or MariaDB database, shared by all servers that use it.
+  #         Use the same Minecraft version on all of them. To copy existing files
+  #         into the database, run /ec admin import on each server.
+  type: file
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ""
+    table-prefix: "endervaults_"
+    use-ssl: false
+
+# How many vaults a player can own (1-45).
+# Give a rank free vaults with the permission endervaults.vaults.<number>
+max-vaults: 9
+# Rows per vault (1-6). Set a lower number to give ranks more with endervaults.rows.<number>
+# Shrinking never deletes items: whatever no longer fits is kept and comes back when there is room.
+vault-rows: 6
+# true  = vault 1 is the normal Minecraft ender chest. It cannot be shared between servers.
+# false = vault 1 is stored by this plugin like the others. Items still in the
+#         normal ender chest are moved over when the player opens vault 1.
+# auto  = true with file storage, false with mysql
+vault-1-is-enderchest: auto
+# Worlds where vaults cannot be opened
+disabled-worlds: []
+# How often open vaults are saved, in minutes. They are always saved on close too.
+autosave-minutes: 5
+
+# Price of each vault. A price of 0 means that currency is not accepted.
+# If both are 0 the vault is free. Vaults without an entry cannot be bought.
+vaults:
+  1:
+    cost-money: 0
+    cost-coins: 0
+  2:
+    cost-money: 25000
+    cost-coins: 0
+  3:
+    cost-money: 50000
+    cost-coins: 10
+  4:
+    cost-money: 100000
+    cost-coins: 25
+  5:
+    cost-money: 250000
+    cost-coins: 50
+  6:
+    cost-money: 500000
+    cost-coins: 100
+  7:
+    cost-money: 1000000
+    cost-coins: 200
+  8:
+    cost-money: 2000000
+    cost-coins: 400
+  9:
+    cost-money: 5000000
+    cost-coins: 1000
+
+# GUI Settings. Titles and messages support & colors and, on 1.16+, hex colors: &#ff8800
+# Titles also support PlaceholderAPI.
+gui:
+  title: "Your Ender Vaults"
+  vault-title: "Ender Vault %vault%"
+  confirm-title: "Buy vault %vault%?"
+  # Minimum menu size. Grows automatically when max-vaults needs more room.
+  size: 27
+  # Modern material names. They are translated automatically on old versions.
+  unlocked-material: GREEN_STAINED_GLASS_PANE
+  locked-material: RED_STAINED_GLASS_PANE
+  filler-material: BLACK_STAINED_GLASS_PANE
+
+# Economy Settings
+economy:
+  # Charge money through Vault when it is installed
+  use-vault: true
+  # Charge coins through PlayerPoints
+  use-playerpoints: true
+  # Use the coins stored by this plugin instead of PlayerPoints (/ec admin coins)
+  use-custom-coins: false
+
+# Messages (use "" to hide one)
+messages:
+  prefix: "&8[&6EnderVaults&8] "
+  no-permission: "&cYou don't have permission to do that."
+  must-be-player: "&cThis command can only be used by players."
+  invalid-command: "&cUnknown command. Use /ec help."
+  invalid-vault: "&cInvalid vault number."
+  invalid-amount: "&cInvalid amount."
+  unknown-player: "&cUnknown player: %player%"
+  disabled-world: "&cVaults are disabled in this world."
+  load-failed: "&cVault data could not be loaded. Please tell an admin."
+  not-unlocked: "&cYou haven't unlocked vault %vault% yet."
+  already-unlocked: "&cYou already own vault %vault%."
+  unlock-in-order: "&cYou must unlock vaults in order. Unlock vault %next% first."
+  not-for-sale: "&cVault %vault% is not for sale."
+  purchase-success-free: "&aUnlocked vault %vault%."
+  purchase-success-money: "&aSuccessfully purchased vault %vault% for %cost%."
+  purchase-success-coins: "&aSuccessfully purchased vault %vault% for %cost% coins."
+  insufficient-funds: "&cYou don't have enough money or coins to purchase this vault."
+  vault-opened: "&aOpened vault %vault%."
+  owner-offline: "&cVault 1 is the Minecraft ender chest and can only be opened while its owner is online."
+  folia-enderchest: "&cFolia cannot safely show another player's Minecraft ender chest."
+  vault-busy: "&cSomeone else is using that vault right now."
+  connection-lost: "&cYour vault was closed because the connection to the database was lost."
+  vault-received: "&aYou now have %vault% vaults."
+  item-returned: "&cAn item could not be stored and was returned to you."
+
+# Feature Toggles
+features:
+  # Right-clicking the air with an ender chest in hand opens it
+  open-from-hand: true
+  # Right-clicking a placed ender chest shows the vault menu to players with more than one vault
+  enderchest-opens-menu: true
+  # Ask to buy when a player tries to open their next locked vault
+  auto-purchase-prompt: true
+  # Launch a (harmless) firework when a vault is unlocked
+  unlock-fireworks: true
+  sounds: true
+```
+</Accordion>

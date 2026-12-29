@@ -1,0 +1,89 @@
+---
+title: "CTL TierTagger"
+description: "Fabric mod that shows tiers next to player names"
+icon: "tag"
+---
+
+TierTagger is a client-side mod. It works on any server and other players do not need it.
+
+## Install
+
+| File | Minecraft | Fabric Loader | Java |
+| --- | --- | --- | --- |
+| `ctl-tiertagger-1.21.11` | 1.21.11 | 0.18.4 or newer | 21 or newer |
+| `ctl-tiertagger-26.x` | 26.1 to 26.4.x | 0.18.4 or newer | 25 or newer |
+
+<Steps>
+  <Step title="Download">
+    Get the file for your Minecraft version from [Modrinth](https://modrinth.com/mod/ctl-tiertagger).
+  </Step>
+  <Step title="Add Fabric API">
+    Put the mod and [Fabric API](https://modrinth.com/mod/fabric-api) in `.minecraft/mods`.
+  </Step>
+  <Step title="Start the game">
+    Start Minecraft with Fabric and press **K** for the settings.
+  </Step>
+</Steps>
+
+For Minecraft 1.21 to 1.21.10, choose an older version of the mod on Modrinth.
+
+## Features
+
+- Tiers next to the name or on their own line above it. This also works on servers that replace nametags with text displays
+- Tiers in chat and, if you turn it on, in the tab list
+- A search for any player's tiers, points, region and rank
+- The highest tier, or the tier of one gamemode
+- A color and an optional gradient for each tier
+- The last rankings stay available when you are offline
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| K | Open the settings |
+| Y | Search for a player |
+| G | Switch the gamemode |
+
+Change them under **Options → Controls**. The settings are also under **Options → CTL Tiers...**.
+
+## Settings file
+
+Everything can be changed in game. The file is `.minecraft/config/ctl-tiertagger.json`.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `true` | Turn the mod on |
+| `showGamemode` | `true` | Show the gamemode icon |
+| `showHighestTier` | `true` | Show the best tier instead of one gamemode |
+| `selectedGamemode` | `Sword` | Gamemode to show |
+| `showOwnNametag` | `true` | Show your own tier |
+| `tierPosition` | `LEFT` | `LEFT` or `RIGHT` of the name |
+| `nametagRenderMode` | `AUTO` | `AUTO`, `FORCE_VANILLA` or `FORCE_FALLBACK` |
+| `showChatTiers` | `true` | Tiers in chat |
+| `showTabListTiers` | `false` | Tiers in the tab list |
+| `cacheTimeMinutes` | `30` | How long downloaded rankings are used |
+
+<Tip>
+If tiers are missing or appear twice on a server, try another `nametagRenderMode`.
+</Tip>
+
+## Role tags
+
+You can give players a tag such as `[Staff]`. Only you see it. Edit `.minecraft/config/ctl-tiertagger-roles.json` and restart the game:
+
+```json
+{
+  "colorOwner": 16733525,
+  "colorStaff": 5592575,
+  "colorTester": 5635925,
+  "players": {
+    "SomePlayer": "Staff"
+  }
+}
+```
+
+Colors are decimal RGB numbers.
+
+## Custom icons
+
+Resource packs can replace the gamemode icons with `assets/ctl-tiertagger/font/icons.json` and the textures it lists.
