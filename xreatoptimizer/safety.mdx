@@ -13,6 +13,8 @@ icon: "shield"
 | Fewer natural spawns | Tick time above 47 ms | Mob farms based on natural spawns slow down |
 | Low-power mode | Nobody online for 30 seconds | Nothing. It ends when someone joins |
 
+Distances only go down if the world is set higher than the limit of the profile. High memory use has the same effect as high tick time, see [Profiles](/xreatoptimizer#profiles).
+
 Mobs, dropped items, chunks and player data are not deleted. Spawners, breeding, animals and villagers are not limited. Everything returns to your settings when the load drops or the plugin stops.
 
 Worlds with `minigame` or `event` in their name keep their distances. Add others to `dynamic_view_distance.excluded_worlds`.
@@ -53,5 +55,5 @@ All of these are off by default.
 ## Turn it off
 
 - One feature: set `enabled: false` in its section, then run `/xreatopt reload`
-- All limits: set `general.initial_profile: LIGHT`, or choose LIGHT in `/xreatgui` until the next restart
+- All limits that depend on load: set `general.initial_profile: LIGHT`, or choose LIGHT in `/xreatgui` until the next restart. `empty_server` and the optional features have their own switches
 - Completely: stop the server and remove the jar

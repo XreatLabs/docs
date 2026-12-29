@@ -1,0 +1,61 @@
+---
+title: "Add a waiting room"
+sidebarTitle: "NexLimbo"
+description: "Run a limbo inside your Velocity proxy with NexLimbo"
+icon: "cloud"
+---
+
+A limbo is an empty server that needs almost no memory. After this guide, you can send players there, for example while a server restarts.
+
+You need a Velocity proxy and `velocity-1.0.0.jar` from the [releases page](https://github.com/XreatLabs/NexLimbo/releases). For BungeeCord or a separate process, see [Installation](/nexlimbo/installation).
+
+<Warning>
+Version 1.0.0 supports clients up to Minecraft 1.21.7. If you only want a limbo for logins, use [NexAuth](/guides/nexauth), which has its own.
+</Warning>
+
+<Steps>
+  <Step title="Install it">
+    Put the jar in the `plugins/` folder of the proxy and restart it.
+  </Step>
+  <Step title="Name it">
+    In `plugins/nexlimbovelocity/config.yml`:
+
+    ```yaml
+    limbos:
+      waiting:
+        settingsFolder: waiting
+    ```
+
+    Restart the proxy to create the settings.
+  </Step>
+  <Step title="Connect it to the proxy">
+    In `plugins/nexlimbovelocity/waiting/settings.yml`, change these two sections:
+
+    ```yaml
+    bind:
+      ip: 'localhost'
+      port: 30001
+    infoForwarding:
+      type: MODERN
+      secret: 'contents of forwarding.secret'
+    ```
+
+    The file `forwarding.secret` is in the folder of your proxy.
+  </Step>
+  <Step title="Test it">
+    Restart the proxy and run `/server waiting`.
+  </Step>
+</Steps>
+
+Do not add the limbo to `velocity.toml`. NexLimbo registers it by itself.
+
+## Next
+
+<Columns cols={2}>
+  <Card title="Change the texts" icon="settings" href="/nexlimbo/configuration">
+    Title, boss bar and join message.
+  </Card>
+  <Card title="Commands" icon="terminal" href="/nexlimbo/commands">
+    Start and stop a limbo.
+  </Card>
+</Columns>

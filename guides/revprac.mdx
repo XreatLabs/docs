@@ -1,0 +1,62 @@
+---
+title: "Set up your first duel"
+sidebarTitle: "RevPrac"
+description: "Create an arena and a kit, then fight, with RevPrac"
+icon: "swords"
+---
+
+After this guide, two players can fight each other with the same kit.
+
+You need a Paper 1.21.11 server, a second player to test with, and the jar. There is no download yet, so [build it](/revprac/installation) first.
+
+<Steps>
+  <Step title="Create the arena">
+    Stand in the middle of the arena:
+
+    ```
+    /revprac arena create arena1 30
+    ```
+  </Step>
+  <Step title="Move the spawn points apart">
+    Both players would start in the same place. Open `arenas.yml` in the plugin folder and change `x` and `z` of `spawn-one` and `spawn-two`. Then run:
+
+    ```
+    /revprac reload registries
+    ```
+  </Step>
+  <Step title="Save a kit">
+    Put the items and armor in your inventory and run:
+
+    ```
+    /revprac kit save sword
+    ```
+  </Step>
+  <Step title="Fight">
+    ```
+    /duel OtherPlayer arena1 sword
+    ```
+
+    The other player runs `/duel accept YourName`. Both get their own inventory back after the match.
+  </Step>
+</Steps>
+
+<Warning>
+Players can break blocks during a match, and RevPrac does not repair the arena. Protect it with a plugin such as WorldGuard.
+</Warning>
+
+## Open the queues
+
+Players join with `/queue join unranked sword`. For ranked matches, set `ranked: true` for the kit in `kits.yml`, reload, and use `/queue join ranked sword`.
+
+Only one match at a time uses an arena, so create a few.
+
+## Next
+
+<Columns cols={2}>
+  <Card title="Arenas and kits" icon="map" href="/revprac/arenas-and-kits">
+    All settings of both files.
+  </Card>
+  <Card title="Commands" icon="terminal" href="/revprac/commands">
+    Statistics, seasons and records.
+  </Card>
+</Columns>

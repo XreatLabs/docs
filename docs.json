@@ -27,7 +27,27 @@
           {
             "group": "Getting Started",
             "pages": [
-              "index"
+              "index",
+              "guides/choose-a-project",
+              "guides/install-a-plugin"
+            ]
+          },
+          {
+            "group": "Quick Start Guides",
+            "pages": [
+              "guides/nexauth",
+              "guides/xdiscord",
+              "guides/endervaults",
+              "guides/xreatoptimizer",
+              "guides/revprac",
+              "guides/nexlimbo",
+              "guides/helium"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "guides/get-help"
             ]
           }
         ]

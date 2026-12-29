@@ -54,11 +54,14 @@ Keep both spawn points inside the bounds. Only one match at a time uses an arena
 The items in `kits.yml` are stored in encoded form. Change items in game and save the kit again. The rules can be edited by hand:
 
 ```yaml
-rules:
-  allow-building: false
-  allow-hunger: false
-  allow-natural-regeneration: true
-  ranked: false
+kits:
+  - id: sword
+    # display-name, inventory and potion-effects stay as they are
+    rules:
+      allow-building: false
+      allow-hunger: false
+      allow-natural-regeneration: true
+      ranked: false
 ```
 
 | Rule | New kits | Meaning |

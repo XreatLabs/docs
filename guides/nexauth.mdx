@@ -1,0 +1,92 @@
+---
+title: "Add a login to your server"
+sidebarTitle: "NexAuth"
+description: "Protect accounts on an offline mode server with NexAuth"
+icon: "shield"
+---
+
+Without a login, anyone can join an offline mode server under any name, including yours. After this guide, players need a password.
+
+You need [NexAuth.jar](https://modrinth.com/plugin/nexauth) and either one Paper server or a Velocity network.
+
+<Tabs>
+  <Tab title="One Paper server">
+    <Steps>
+      <Step title="Turn off online mode">
+        In `server.properties`, set `online-mode=false`.
+      </Step>
+      <Step title="Start once">
+        Put the jar in `plugins/` and start. NexAuth creates `config.conf` and stops the server. This is normal.
+      </Step>
+      <Step title="Set the worlds">
+        ```hocon
+        limbo=[
+            limbo
+        ]
+        lobby {
+            root=[
+                world
+            ]
+        }
+        ```
+
+        Players wait in `limbo` and go to `world` after login. NexAuth creates the limbo world itself.
+      </Step>
+      <Step title="Start and register">
+        Join and run `/register <password> <password>`.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Velocity network">
+    <Steps>
+      <Step title="Turn off online mode">
+        In `velocity.toml`, set `online-mode = false` and `player-info-forwarding-mode = "modern"`.
+      </Step>
+      <Step title="Start once">
+        Put the jar in the `plugins/` folder of the proxy only, and start it. NexAuth creates `config.conf` and stops the proxy. This is normal.
+      </Step>
+      <Step title="Set the servers">
+        ```hocon
+        limbo=[
+            limbo
+        ]
+        lobby {
+            root=[
+                lobby
+            ]
+        }
+        ```
+
+        `lobby` is a server name from `velocity.toml`. NexAuth creates the limbo itself.
+      </Step>
+      <Step title="Close the back door">
+        Players must not reach the servers behind the proxy directly. Follow [these steps](/nexauth/installation/velocity#protect-the-backend-servers).
+      </Step>
+      <Step title="Start and register">
+        Join and run `/register <password> <password>`.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+Run `/nexauth doctor` to find mistakes in the setup.
+
+## Commands your players need
+
+| Command | Does |
+| --- | --- |
+| `/register <password> <password>` | Create an account |
+| `/login <password>` | Log in |
+| `/changepassword <old> <new>` | Change the password |
+| `/premium <password>` | Start setting up automatic login, for players who own Minecraft |
+
+## Next
+
+<Columns cols={2}>
+  <Card title="Security" icon="lock" href="/nexauth/features/security">
+    Stop password guessing.
+  </Card>
+  <Card title="Premium login" icon="star" href="/nexauth/features/premium">
+    No password for players who own the game.
+  </Card>
+</Columns>

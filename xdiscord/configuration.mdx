@@ -46,7 +46,7 @@ Every module has a `features.<name>.enabled` toggle. New installs start with `ch
 | Config key | Module |
 |------------|--------|
 | `chat-bridge` | Minecraft/Discord chat bridge |
-| `server-logging` | Join/leave, death, advancement, command logging |
+| `server-logging` | Commands, advancements, server start and stop |
 | `verification` | Code-based account linking |
 | `server-control` | Allowed console commands from Discord |
 | `admin-alerts` | TPS/RAM monitoring alerts |
@@ -70,7 +70,7 @@ Notable module keys:
 
 | Key | Description |
 |-----|-------------|
-| `chat-bridge.chat-channel-id` | Channel ID or name; falls back to `chat-bridge.channel` |
+| `chat-bridge.chat-channel-id` | Channel ID or name; falls back to `chat-bridge.chat-channel`, then `discord.channels.chat` |
 | `chat-bridge.minecraft-to-discord` / `discord-to-minecraft` | Direction toggles |
 | `verification.verified-role` | Discord role granted on successful verify |
 | `verification.verified-group` | LuckPerms group granted on verify |

@@ -1,0 +1,46 @@
+---
+title: "Open a hosting dashboard"
+sidebarTitle: "Helium"
+description: "Let customers create their own servers with Helium"
+icon: "server"
+---
+
+After this guide, people can log in with Discord and create game servers on your Pterodactyl panel.
+
+You need a working Pterodactyl panel, a Linux server with Node.js 20, and a domain.
+
+<Steps>
+  <Step title="Install Helium">
+    Follow [Installation](/helium/installation). It covers the Pterodactyl key, the Discord application and HTTPS.
+  </Step>
+  <Step title="Add your location and eggs">
+    Compare the IDs in `settings.json` with your panel. Servers cannot be created with wrong IDs. See [Eggs](/helium/configuration#eggs) and [Locations](/helium/configuration#locations).
+  </Step>
+  <Step title="Decide what is free">
+    The [package](/helium/configuration#packages) sets the RAM, disk, CPU and number of servers for each user. Make sure your machine can handle it.
+  </Step>
+  <Step title="Decide about renewal">
+    By default, servers expire after 30 days. Without renewal they are suspended and later **deleted**. Turn this off or tell your users. See [Server renewal](/helium/economy#server-renewal).
+  </Step>
+  <Step title="Test as a customer">
+    Log in with a Discord account that is not an admin and create a server.
+  </Step>
+</Steps>
+
+## Before you go public
+
+- The default `website.secret` and `api.client.api.code` are replaced
+- The dashboard opens with `https://`, and port 3000 is closed
+- [Backups](/helium/configuration#backups) are on
+- `linkvertise.userId` is your own ID, if you use Linkvertise
+
+## Next
+
+<Columns cols={2}>
+  <Card title="Coins" icon="coins" href="/helium/economy">
+    Set prices and ways to earn.
+  </Card>
+  <Card title="API" icon="code" href="/helium/api">
+    Control Helium from a bot.
+  </Card>
+</Columns>

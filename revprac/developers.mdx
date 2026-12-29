@@ -12,6 +12,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 public final class MatchListener implements Listener {
+    // register it in onEnable():
+    // getServer().getPluginManager().registerEvents(new MatchListener(), this);
 
     @EventHandler
     public void onMatch(RevPracMatchEvent event) {

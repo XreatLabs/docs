@@ -1,0 +1,41 @@
+---
+title: "Which project do I need?"
+sidebarTitle: "Choose a project"
+description: "Find the right project for what you want to do"
+icon: "compass"
+---
+
+| I want to | Use | Start here |
+| --- | --- | --- |
+| Let players log in on an offline mode server | NexAuth | [Guide](/guides/nexauth) |
+| Connect Minecraft chat with Discord | XDiscordUltimate | [Guide](/guides/xdiscord) |
+| Run support tickets or link Discord accounts | XDiscordUltimate | [Guide](/guides/xdiscord) |
+| Give or sell extra ender chests | EnderVaults | [Guide](/guides/endervaults) |
+| Keep TPS stable when many players are online | XreatOptimizer | [Guide](/guides/xreatoptimizer) |
+| Run 1v1 duels and ranked queues | RevPrac | [Guide](/guides/revprac) |
+| Give players a waiting room on a network | NexLimbo | [Guide](/guides/nexlimbo) |
+| Let hosting customers create their own servers | Helium | [Guide](/guides/helium) |
+
+## Will it run on my server?
+
+| Project | Runs on | Minecraft | Java |
+| --- | --- | --- | --- |
+| NexAuth | Velocity, Paper, Purpur | 1.20 to 26.4.1 | 21 or newer |
+| XDiscordUltimate | Spigot, Paper | 1.16.5 to 26.x | 16 or newer |
+| EnderVaults | Spigot, Paper, Folia | 1.7.10 to 26.x | 8 or newer |
+| XreatOptimizer | Paper, Purpur | 1.16.5 to 26.4.1 | 11 or newer |
+| RevPrac | Paper | 1.21.11 | 21 |
+| NexLimbo | Velocity, BungeeCord, standalone | Clients 1.7.2 to 1.21.7 | 17 or newer |
+| Helium | Linux server with Node.js and a Pterodactyl panel | | |
+
+Your Minecraft version may need a newer Java than the plugin does. Minecraft 26.x needs Java 25.
+
+<Note>
+NexAuth is in beta, and RevPrac is still in development. Test both before you use them on a public server.
+</Note>
+
+## Using them together
+
+- **NexAuth and NexLimbo**: you only need NexAuth. It has its own limbo on Velocity
+- **XreatOptimizer** should be the only plugin that changes view distance, simulation distance or mob caps
+- **EnderVaults and EssentialsX** both have `/ec`. Use `/ev` for EnderVaults

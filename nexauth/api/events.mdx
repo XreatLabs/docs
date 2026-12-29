@@ -13,7 +13,8 @@ var types = nexAuth.getEventTypes();
 var handler = events.subscribe(types.authenticated, event -> {
     var player = event.getPlayer();
     if (player != null) {
-        getLogger().info(player.getName() + " logged in: " + event.getReason());
+        String name = event.getPlatformHandle().getUsernameForPlayer(player);
+        getLogger().info(name + " logged in: " + event.getReason());
     }
 });
 

@@ -55,7 +55,24 @@ icon: "database"
   </Tab>
 </Tabs>
 
-For MySQL and PostgreSQL, create the database and its user first. Restart after changing the type.
+For MySQL and PostgreSQL, create the database and its user first:
+
+<CodeGroup>
+```sql MySQL or MariaDB
+CREATE DATABASE nexauth;
+CREATE USER 'nexauth'@'localhost' IDENTIFIED BY 'your-password';
+GRANT ALL PRIVILEGES ON nexauth.* TO 'nexauth'@'localhost';
+```
+
+```sql PostgreSQL
+CREATE USER nexauth WITH PASSWORD 'your-password';
+CREATE DATABASE nexauth OWNER nexauth;
+```
+</CodeGroup>
+
+If the database runs on another machine, replace `localhost` with the address of your server in the MySQL commands.
+
+Restart after changing the type.
 
 ## Migrate from another plugin
 
@@ -76,13 +93,15 @@ NexAuth copies the accounts once at startup. Passwords stay valid.
                 host=localhost
                 port=3306
                 database=authme
-                user=root
+                user=authme
                 password="your-password"
                 table=authme
             }
         }
     }
     ```
+
+    Use a database user that can read the old table. It does not need to be `root`.
 
     For SQLite, copy the old file into the folder of NexAuth and set `migration.old-database.sqlite.path`.
   </Step>

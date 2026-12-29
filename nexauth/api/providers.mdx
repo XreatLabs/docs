@@ -35,11 +35,15 @@ boolean confirmTwoFactorAuth(P player, Integer code, User user);
 `authorize` logs a player in without a password. Call it only after your plugin has checked the identity itself:
 
 ```java
+var auth = nexAuth.getAuthorizationProvider();
 var user = nexAuth.getDatabaseProvider().getByUUID(player.getUniqueId());
 
-nexAuth.getAuthorizationProvider()
-    .authorize(user, player, AuthenticatedEvent.AuthenticationReason.LOGIN);
+if (user != null && !auth.isAuthorized(player)) {
+    auth.authorize(user, player, AuthenticatedEvent.AuthenticationReason.LOGIN);
+}
 ```
+
+`user` is `null` for players without an account, such as Bedrock players from Floodgate. `authorize` throws an exception if the player is already logged in. Both calls wait for the database, so do not run them on the main thread of a Paper server.
 
 ## PremiumProvider
 

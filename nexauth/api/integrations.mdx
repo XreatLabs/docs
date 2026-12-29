@@ -19,13 +19,15 @@ For example, give a permission only after login:
 /lpv group default permission set some.permission true nexauth-authorized=true
 ```
 
+`/lpv` is the command on Velocity. On Paper, use `/lp`.
+
 ## Floodgate
 
 Bedrock players from Floodgate count as logged in, and they have no account in the database. `getByUUID` returns `null` for them, and so does `getUser()` in events.
 
 ## Protocolize
 
-Needed on Velocity for the QR code of [2FA](/nexauth/features/totp).
+Needed on Velocity for [2FA](/nexauth/features/totp). Without it, the 2FA commands do not exist.
 
 ## RedisBungee
 

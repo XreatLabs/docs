@@ -29,12 +29,18 @@ boolean correct(NexAuthPlugin<?, ?> nexAuth, User user, String input) {
 
 ```java
 if (nexAuth.validPassword(input)) {
-    user.setHashedPassword(nexAuth.getDefaultCryptoProvider().createHash(input));
-    nexAuth.getDatabaseProvider().updateUser(user);
+    HashedPassword hash = nexAuth.getDefaultCryptoProvider().createHash(input);
+
+    if (hash != null) {
+        user.setHashedPassword(hash);
+        nexAuth.getDatabaseProvider().updateUser(user);
+    }
 }
 ```
 
-`createHash` can return `null`, for example when BCrypt gets a password that is too long.
+<Warning>
+Always check the hash. `createHash` returns `null` when it fails, for example when BCrypt gets a password that is too long. Saving `null` removes the password of the account.
+</Warning>
 
 ## Add a provider
 

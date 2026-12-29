@@ -1,0 +1,55 @@
+---
+title: "Install a plugin"
+description: "The basics that are the same for every plugin"
+icon: "download"
+---
+
+New to running a server? These steps work for all our plugins.
+
+<Steps>
+  <Step title="Check your versions">
+    Run `/version` on your server and compare it with the [version table](/guides/choose-a-project#will-it-run-on-my-server).
+  </Step>
+  <Step title="Make a backup">
+    Copy your worlds and the `plugins` folder. If something goes wrong, you can go back.
+  </Step>
+  <Step title="Download the jar">
+    | Plugin | Download |
+    | --- | --- |
+    | NexAuth | [Modrinth](https://modrinth.com/plugin/nexauth) |
+    | XDiscordUltimate | [Modrinth](https://modrinth.com/plugin/xdiscordultimate) |
+    | EnderVaults | [Modrinth](https://modrinth.com/plugin/endervault-mc) |
+    | XreatOptimizer | [Modrinth](https://modrinth.com/plugin/xreatoptimizer) |
+    | NexLimbo | [GitHub](https://github.com/XreatLabs/NexLimbo/releases) |
+    | RevPrac | [Build it yourself](/revprac/installation) |
+  </Step>
+  <Step title="Put it in the plugins folder">
+    Stop the server, copy the jar into `plugins/` and start the server again. For a proxy plugin, use the `plugins/` folder of the proxy.
+  </Step>
+  <Step title="Check that it loaded">
+    Run `/plugins`. The name should be green. On Velocity, run `/velocity plugins`.
+  </Step>
+</Steps>
+
+<Warning>
+Do not use `/reload` or a plugin manager to load a new plugin. Restart the server.
+</Warning>
+
+## Change the configuration
+
+Each plugin creates its own folder in `plugins/` on the first start. Edit the file there, then apply it:
+
+| Plugin | File | Apply with |
+| --- | --- | --- |
+| NexAuth | `config.conf` | `/nexauth reload` |
+| XDiscordUltimate | `config.yml` | `/xdiscord reload` |
+| EnderVaults | `config.yml` | `/ec admin reload` |
+| XreatOptimizer | `config.yml` | `/xreatopt reload` |
+| RevPrac | `config.yml` | Restart |
+| NexLimbo | `config.yml` and `settings.yml` | Restart |
+
+In YAML files, use spaces and never tabs. A wrong space at the start of a line is the most common mistake.
+
+## Update a plugin
+
+Stop the server, back up the plugin's folder, replace the old jar and start again. Do not keep two versions of the same jar in `plugins/`.

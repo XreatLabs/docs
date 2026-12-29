@@ -12,14 +12,16 @@ You need MySQL 5.7 or newer, or MariaDB. No driver has to be installed. Use the 
     storage:
       type: mysql
       mysql:
-        host: localhost
+        host: 10.0.0.5
         port: 3306
         database: minecraft
         username: endervaults
         password: "your-password"
         table-prefix: "endervaults_"
-        use-ssl: false
+        use-ssl: true
     ```
+
+    `host` is the address of the database, the same on every server. Use `localhost` only if everything runs on one machine. `use-ssl: false` is fine on one machine or a private network. Otherwise keep it on, because passwords and items would travel unprotected.
   </Step>
   <Step title="Share vault 1 too">
     Keep `vault-1-is-enderchest: auto`. With MySQL, vault 1 is then stored in the database. Items in the normal ender chest are moved into it when the player opens it.

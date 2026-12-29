@@ -12,11 +12,9 @@ LimboConfig config = new YamlLimboConfig(Paths.get("./limbo"), loader).load();
 
 LimboServer server = new LimboServer(config, new ConsoleCommandHandler(), loader);
 server.start();
-
-int players = server.getConnections().getCount();
-
-server.stop();
 ```
+
+`server.getConnections().getCount()` returns the number of players. Call `server.stop()` when your program shuts down.
 
 `YamlLimboConfig` reads `settings.yml` from the folder and creates it if it is missing. Implement `LimboConfig` yourself if you do not want a file.
 
@@ -35,7 +33,7 @@ Use JDK 17 or 21. The included Gradle version does not run on JDK 25.
 ```bash
 git clone https://github.com/XreatLabs/NexLimbo.git
 cd NexLimbo
-sed -i "s/':NexLimbo:api'/':api'/" bungee/build.gradle velocity/build.gradle
+sed -i.bak "s/':NexLimbo:api'/':api'/" bungee/build.gradle velocity/build.gradle
 ./gradlew shadowJar
 ```
 

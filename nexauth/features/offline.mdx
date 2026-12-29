@@ -20,7 +20,7 @@ With [2FA](/nexauth/features/totp) the code follows the password: `/login <passw
 
 ## Before login
 
-Players can only use the commands in `allowed-commands-while-unauthorized`. On Paper they also cannot act in the world, and their inventory is hidden.
+Players can only use the commands in `allowed-commands-while-unauthorized`. On Paper they also cannot act in the world. Their inventory is hidden, unless you set `hide-player-inventory=false`.
 
 A reminder appears every `milliseconds-to-refresh-notification`. With `seconds-to-authorize` you can kick players who take too long.
 
@@ -33,4 +33,4 @@ A reminder appears every `milliseconds-to-refresh-notification`. With `seconds-t
 
 NexAuth stores only a hash, with BCrypt by default. Set a minimum length with `minimum-password-length`, and add passwords nobody may use to `forbidden-passwords.txt`.
 
-Players change their password with `/changepassword <old> <new>`. If they forgot it, staff can use `/nexauth user pass-change <name> <password>`, or players can reset it by [email](/nexauth/commands/account#email).
+Players change their password with `/changepassword <old> <new>`. If they forgot it, staff can use `/nexauth user pass-change <name> <password>`, or players can reset it by [email](/nexauth/commands/account#email) if you set up `mail`.

@@ -19,7 +19,7 @@ A module's config path is its display name lowercased with spaces replaced by hy
 1. `loadModules()` registers all modules.
 2. A module whose `features.<key>.enabled` is false is logged as disabled and never enabled.
 3. `@DependsOn` is checked next: when a listed dependency is disabled, the module is skipped with a warning. Tickets declares `@DependsOn("verification")`.
-4. Enabled modules run `onEnable()`, then `onDiscordReady()` once JDA connects.
+4. The manager calls `enable()`, which runs `onEnable()` and catches its errors, then `onDiscordReady()` once JDA connects.
 5. Enabled modules can contribute Discord slash commands through `getSlashCommands`, dispatched to `handleSlashCommand`.
 
 ## Commands

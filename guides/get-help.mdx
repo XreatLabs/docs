@@ -1,0 +1,45 @@
+---
+title: "Get help"
+description: "Solve common problems and report a bug"
+icon: "life-buoy"
+---
+
+## Try this first
+
+<AccordionGroup>
+  <Accordion title="The plugin is red or missing in /plugins">
+    Scroll up in the console to the first error that names the plugin. Usually the Java or Minecraft version does not fit. Compare it with the [version table](/guides/choose-a-project#will-it-run-on-my-server).
+  </Accordion>
+  <Accordion title="My change in the config does nothing">
+    Run the plugin's [reload command](/guides/install-a-plugin#change-the-configuration) or restart. If the console shows a YAML error, check the spaces at the start of the line it names.
+  </Accordion>
+  <Accordion title="A command says I have no permission">
+    Each project has a page with its permissions: [NexAuth](/nexauth/commands/permissions), [XDiscordUltimate](/xdiscord/commands/permissions), [EnderVaults](/endervault/commands), [XreatOptimizer](/xreatoptimizer/commands#permissions), [RevPrac](/revprac/commands#permissions) and [NexLimbo](/nexlimbo/commands).
+  </Accordion>
+  <Accordion title="Another plugin uses the same command">
+    Put the plugin name in front, for example `/endervaults:ec`.
+  </Accordion>
+</AccordionGroup>
+
+NexAuth can check itself with `/nexauth doctor`. XDiscordUltimate has a [troubleshooting page](/xdiscord/troubleshooting).
+
+## Ask us
+
+<Columns cols={2}>
+  <Card title="Discord" icon="message-circle" href="https://discord.gg/AWFDVKTFus">
+    Ask a question.
+  </Card>
+  <Card title="GitHub" icon="github" href="https://github.com/XreatLabs">
+    Open an issue in the project's repository to report a bug.
+  </Card>
+</Columns>
+
+Include this, so that we can help faster:
+
+- The version of the plugin, the server software and Minecraft
+- What you did, what you expected and what happened
+- The complete error from `logs/latest.log`
+
+<Warning>
+Remove passwords, bot tokens and IP addresses before you share a log or a config file.
+</Warning>

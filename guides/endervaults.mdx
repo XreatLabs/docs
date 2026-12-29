@@ -1,0 +1,64 @@
+---
+title: "Sell extra ender chests"
+sidebarTitle: "EnderVaults"
+description: "Let players open and buy ender chests with EnderVaults"
+icon: "package"
+---
+
+After this guide, players open their ender chest with `/ec` and can buy more of them.
+
+You need [EnderVaults](https://modrinth.com/plugin/endervault-mc). To sell for money, you also need [Vault](https://www.spigotmc.org/resources/vault.34315/) and an economy plugin such as EssentialsX.
+
+<Steps>
+  <Step title="Install it">
+    Put the jar in `plugins/` and restart. Items that players already have in their ender chest stay there.
+  </Step>
+  <Step title="Try it">
+    Run `/ec` to open your ender chest and `/ec list` to see all vaults.
+  </Step>
+  <Step title="Set the prices">
+    In `plugins/EnderVaults/config.yml`:
+
+    ```yaml
+    max-vaults: 3
+    vaults:
+      1:
+        cost-money: 0
+        cost-coins: 0
+      2:
+        cost-money: 25000
+        cost-coins: 0
+      3:
+        cost-money: 50000
+        cost-coins: 0
+    ```
+
+    Then run `/ec admin reload`.
+  </Step>
+  <Step title="Buy one">
+    Run `/ec buy 2`. The money is taken from your balance and the vault opens with `/ec 2`.
+  </Step>
+</Steps>
+
+## Give vaults to a rank
+
+With LuckPerms, this gives everyone in the group `vip` three vaults for free:
+
+```
+/lp group vip permission set endervaults.vaults.3 true
+```
+
+## No economy plugin?
+
+Set `economy.use-custom-coins: true` and set prices with `cost-coins`. Give coins to a player with `/ec admin coins give <player> <amount>`.
+
+## Next
+
+<Columns cols={2}>
+  <Card title="Configuration" icon="settings" href="/endervault/configuration">
+    Menu, sizes and messages.
+  </Card>
+  <Card title="Share between servers" icon="database" href="/endervault/mysql">
+    The same vaults on your whole network.
+  </Card>
+</Columns>

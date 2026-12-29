@@ -58,7 +58,7 @@ The main class of NexAuth implements `NexAuthProvider<P, S>`. `P` is the player 
     }
     ```
 
-    Add NexAuth to `softdepend` or `depend` in your `plugin.yml`.
+    Add `depend: [NexAuth]` to your `plugin.yml`. With `softdepend`, check that `getPlugin("NexAuth")` is not `null` first.
   </Tab>
   <Tab title="Velocity">
     ```java
@@ -82,6 +82,8 @@ The main class of NexAuth implements `NexAuthProvider<P, S>`. `P` is the player 
 </Tabs>
 
 ## Check a player
+
+`nexAuth` is the instance from the method above.
 
 ```java
 var auth = nexAuth.getAuthorizationProvider();

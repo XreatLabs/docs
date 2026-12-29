@@ -1,0 +1,57 @@
+---
+title: "Connect your server to Discord"
+sidebarTitle: "XDiscordUltimate"
+description: "Bridge the chat and link accounts with XDiscordUltimate"
+icon: "message-circle"
+---
+
+After this guide, messages go between Minecraft and a Discord channel, and players can link their accounts.
+
+You need [XDiscordUltimate](https://modrinth.com/plugin/xdiscordultimate), a Spigot or Paper server, and a Discord server that you manage.
+
+<Steps>
+  <Step title="Create a bot">
+    Follow [Bot Setup](/xdiscord/installation/bot-setup). At the end you have a bot token, and the bot is in your Discord server.
+
+    <Warning>
+    The token is like a password. Never post it or send it to anyone.
+    </Warning>
+  </Step>
+  <Step title="Install the plugin">
+    Put the jar in `plugins/` and restart. The first start downloads libraries and takes longer.
+  </Step>
+  <Step title="Run the wizard">
+    ```
+    /xdiscord setup
+    ```
+
+    It asks for the token, lets you choose the server and channels, and connects the bot.
+  </Step>
+  <Step title="Test the chat">
+    Write something in Minecraft. It appears in the Discord channel. Then answer from Discord.
+  </Step>
+  <Step title="Link your account">
+    Run `/verify` in Discord. The bot shows a code. Then run `/verify <code>` in Minecraft.
+  </Step>
+</Steps>
+
+If something does not work, run `/xdiscord status` and look at [Troubleshooting](/xdiscord/troubleshooting).
+
+## Turn on more
+
+Only the chat bridge, account linking and player statistics are on at first. Run `/setup` in Discord to turn on others.
+
+<Columns cols={2}>
+  <Card title="Tickets" icon="ticket" href="/xdiscord/features/tickets">
+    Support in private channels.
+  </Card>
+  <Card title="Server status" icon="activity" href="/xdiscord/features/server-status">
+    A message that always shows who is online.
+  </Card>
+  <Card title="Role menus" icon="list-checks" href="/xdiscord/features/role-menus">
+    Members choose their own roles.
+  </Card>
+  <Card title="Booster perks" icon="gem" href="/xdiscord/features/booster-perks">
+    Rewards for Discord boosters.
+  </Card>
+</Columns>

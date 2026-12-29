@@ -1,0 +1,54 @@
+---
+title: "Fix low TPS"
+sidebarTitle: "XreatOptimizer"
+description: "Find the cause of lag and keep the server playable with XreatOptimizer"
+icon: "gauge"
+---
+
+A Minecraft server should run at 20 TPS. It has 50 ms for each tick. If a tick takes longer, the game slows down.
+
+You need [XreatOptimizer](https://modrinth.com/plugin/xreatoptimizer) and a Paper or Purpur server.
+
+<Steps>
+  <Step title="Install it">
+    Put the jar in `plugins/` and restart. It works without any settings.
+  </Step>
+  <Step title="Look at the load">
+    ```
+    /xreatopt stats
+    ```
+
+    Under 40 ms per tick, your server is fine and the plugin changes nothing. Above that, it lowers distances and mob spawns until the load drops.
+  </Step>
+  <Step title="Find crowded chunks">
+    ```
+    /xreatopt lag
+    ```
+
+    Click a chunk to teleport there. Often it is one large mob farm.
+  </Step>
+  <Step title="Generate the world in advance">
+    New terrain is expensive. This generates 200 chunks in each direction:
+
+    ```
+    /xreatopt pregen world 200 20
+    ```
+
+    Do it before you open the server or when few players are online.
+  </Step>
+</Steps>
+
+## Still slow?
+
+Install [spark](https://spark.lucko.me/) to see which plugin takes the most time. If your server is always over 50 ms, it needs fewer plugins or faster hardware.
+
+## Next
+
+<Columns cols={2}>
+  <Card title="Safety guide" icon="shield" href="/xreatoptimizer/safety">
+    What happens to farms and mobs.
+  </Card>
+  <Card title="Discord alerts" icon="bell" href="/xreatoptimizer/monitoring#discord-alerts">
+    Get a message when the server lags.
+  </Card>
+</Columns>
