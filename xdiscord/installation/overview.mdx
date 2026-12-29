@@ -1,116 +1,54 @@
 ---
 title: "Installation Overview"
-description: "Prerequisites and build instructions for XDiscordUltimate"
-icon: 'download'
+description: "Requirements, downloads and the files the plugin creates"
+icon: "download"
 ---
 
-# Installation Overview
+## Requirements
 
-XDiscordUltimate is a single universal JAR that runs on Spigot and Paper 1.16.5-1.21.x. This page covers prerequisites and how to obtain the JAR; the platform-specific pages cover the rest.
-
-## Prerequisites
-
-- **Java 17 or higher** on the server host
-- **Spigot or Paper** running **Minecraft 1.16.5-1.21.x**
-- A **Discord bot application** with its token and privileged intents (see [Bot Setup](/xdiscord/installation/bot-setup))
-- **Internet access on first boot** - the plugin downloads its runtime libraries via Libby
-
-## Get the JAR
-
-<Steps>
-<Step title="Choose a source">
-
-**Option A: Download from Releases (recommended)**
-
-Download the latest JAR from [GitHub Releases](https://github.com/xreatlabs/XDiscordUltimate/releases).
-
-**Option B: Build from source**
-
-Clone the repository and build the shadow JAR. You need a **Java 17 toolchain** for the build:
-
-```bash
-git clone https://github.com/xreatlabs/XDiscordUltimate.git
-cd XDiscordUltimate
-./gradlew shadowJar
-```
-
-The built JAR is written to:
-
-```
-build/libs/XDiscordUltimate-1.2.0.jar
-```
-
-<Callout type="info">
-  The Gradle build targets Java 16 bytecode for broader compatibility, but the compiler toolchain itself must be Java 17 or newer.
-</Callout>
-
-</Step>
-
-<Step title="Drop into plugins">
-
-Copy the JAR into your server's `plugins` directory:
-
-```bash
-cp XDiscordUltimate.jar /path/to/server/plugins/
-```
-
-</Step>
-
-<Step title="Start once to generate config">
-
-Start the server. XDiscordUltimate creates `plugins/XDiscordUltimate/config.yml` with default values and the full module catalog, then disables itself until you provide credentials.
-
-<Callout type="warning">
-  **First boot takes longer.** The plugin uses [Libby](https://github.com/AlessioDP/Libby) to download its runtime dependencies - JDA 5.0.0-beta.18, HikariCP, and the database drivers - on startup. The first launch downloads these once and caches them. Subsequent starts are fast, but the first start requires internet access and a few extra seconds.
-</Callout>
-
-</Step>
-</Steps>
-
-## Platform Support
-
-| Platform | Support |
+| Requirement | Details |
 | --- | --- |
-| Spigot 1.16.5-1.21.x | ✅ Supported |
-| Paper 1.16.5-1.21.x | ✅ Supported (recommended) |
-| Folia | ❌ Not supported (`folia-supported: false`) |
+| Server | Spigot or Paper, Minecraft 1.16.5 to 26.x |
+| Java | 16 or newer. Minecraft 1.18+ needs 17, 1.20.5+ needs 21, and 26.x needs 25 |
+| Discord bot | See [Bot Setup](/xdiscord/installation/bot-setup) |
+| Network | Access to Maven Central on the first start |
 
-<Callout type="warning">
-  **Folia is not supported.** The plugin declares `folia-supported: false` and will not run correctly on Folia-based forks. Use Paper or Spigot.
-</Callout>
+Folia is not supported.
 
-## Next Steps
+## Optional plugins
 
-<Columns cols={2}>
-<Card
-  title="Paper / Spigot"
-  icon="server"
-  href="/xdiscord/installation/paper"
->
-Server-side installation and minimal config.
-</Card>
+| Plugin | Used for |
+| --- | --- |
+| LuckPerms | Group for linked players, role sync, booster group |
+| PlaceholderAPI | `%xdiscord_...%` placeholders, and other plugins' placeholders in stats and tickets |
+| Vault | Economy bridge and the reward for linking |
 
-<Card
-  title="Bot Setup"
-  icon="bot"
-  href="/xdiscord/installation/bot-setup"
->
-Create the Discord application and grant privileged intents.
-</Card>
+A missing optional plugin never stops XDiscordUltimate from starting.
 
-<Card
-  title="Database"
-  icon="database"
-  href="/xdiscord/installation/database"
->
-SQLite, MySQL, or PostgreSQL.
-</Card>
+## Download
 
-<Card
-  title="First Run"
-  icon="play"
-  href="/xdiscord/installation/first-run"
->
-Verify everything is wired up.
-</Card>
-</Columns>
+Get the jar from [Modrinth](https://modrinth.com/plugin/xdiscordultimate), [SpigotMC](https://www.spigotmc.org/resources/127923/) or [GitHub](https://github.com/XreatLabs/XDiscordUltimate/releases). One jar covers all supported versions. You can also [build it yourself](/xdiscord/developers/building).
+
+## Files
+
+Everything is in `plugins/XDiscordUltimate/`:
+
+| Path | Contents |
+| --- | --- |
+| `config.yml` | Main configuration |
+| `lang/messages_<locale>.yml` | [Language files](/xdiscord/messages) |
+| `player_languages.yml` | Languages players chose with `/language` |
+| `tickets.yml` | Open tickets and ticket panels |
+| `transcripts/` | Saved ticket transcripts |
+| `stats-snapshots.yml` | Weekly and monthly baselines |
+| `data.db` | SQLite database, if you use the default storage |
+| `backups/`, `exports/` | Ticket backups, and exports from `/xdiscord export` |
+| `lib/` | Downloaded libraries |
+
+## Updating
+
+Replace the jar and restart. New options are added to `config.yml` with their comments, and your values stay. The old file is kept as `config-before-<version>.yml`.
+
+## Uninstalling
+
+Stop the server and delete the jar. Delete `plugins/XDiscordUltimate/` too if you no longer need the data.

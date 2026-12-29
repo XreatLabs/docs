@@ -1,0 +1,42 @@
+---
+title: "Share vaults between servers"
+description: "Use one MySQL database for the whole network"
+icon: "database"
+---
+
+You need MySQL 5.7 or newer, or MariaDB. No driver has to be installed. Use the same Minecraft version, plugin version and prices on all servers.
+
+<Steps>
+  <Step title="Connect every server">
+    ```yaml
+    storage:
+      type: mysql
+      mysql:
+        host: localhost
+        port: 3306
+        database: minecraft
+        username: endervaults
+        password: "your-password"
+        table-prefix: "endervaults_"
+        use-ssl: false
+    ```
+  </Step>
+  <Step title="Share vault 1 too">
+    Keep `vault-1-is-enderchest: auto`. With MySQL, vault 1 is then stored in the database. Items in the normal ender chest are moved into it when the player opens it.
+  </Step>
+  <Step title="Restart">
+    Restart all servers. `/ec admin reload` is not enough for this change.
+  </Step>
+  <Step title="Import old vaults">
+    If you used file storage before, run `/ec admin import` on each server. It never overwrites a vault that already has items in the database. Files it skipped are kept and listed in the console.
+  </Step>
+</Steps>
+
+## How items stay safe
+
+- A vault can only be open on one server at a time. After a server switch, players wait briefly until the first server has saved
+- If the database cannot be reached, open vaults close after about 45 seconds and no others open. Unsaved changes are kept in `plugins/EnderVaults/recovery` and sent later
+- If a server crashes, its open vaults are available again after about a minute
+- If a vault was changed elsewhere in the meantime, the newer contents win. The others are kept in `recovery` as a `.conflict` file
+
+Money, PlayerPoints and player inventories are not shared by this plugin.

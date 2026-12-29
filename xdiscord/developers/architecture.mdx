@@ -4,8 +4,6 @@ description: "Internal architecture and system design of XDiscordUltimate."
 icon: 'building-2'
 ---
 
-# Architecture
-
 XDiscordUltimate is a modular Bukkit plugin that bridges a Minecraft server and a Discord bot. A small core orchestrates a `ModuleManager`, a JDA-backed `DiscordManager`, an async `DatabaseManager`, and a reflection-based event bus. Every feature is implemented as a `Module`.
 
 ## System Architecture
@@ -24,7 +22,7 @@ graph TB
     MM --> M2[verification]
     MM --> M3[tickets]
     MM --> M4[moderation]
-    MM --> M5[...15 more modules]
+    MM --> M5[...16 more modules]
 
     DM --> JDA[Discord Gateway]
     DM --> SC[Slash Commands]
@@ -78,7 +76,7 @@ Order matters: the `LibraryManager` (Libby) must finish before anything that tou
 
 ## Module System
 
-Every feature is a `Module`. The `ModuleManager` registers the 19 built-in modules in `loadModules()`, resolves their `@DependsOn` dependencies, checks each module's feature flag, and calls `enable()`. The abstract base class defines the contract:
+Every feature is a `Module`. The `ModuleManager` registers the 20 built-in modules in `loadModules()`, resolves their `@DependsOn` dependencies, checks each module's feature flag, and calls `enable()`. The abstract base class defines the contract:
 
 ```java
 package com.xreatlabs.xdiscordultimate.modules;
@@ -221,13 +219,13 @@ public class PlayerVerifiedEvent {
 }
 ```
 
-`PlayerUnlinkedEvent` follows the same shape. The core publishes these after the database write for linking/unlinking succeeds.
+`PlayerUnlinkedEvent` has only `getPlayerUuid()`, `getDiscordId()` and `getTimestamp()`. The core publishes these after the database write for linking/unlinking succeeds.
 
 ## Technology Stack
 
 <Columns cols={2}>
 <Card title="Platform" icon="server">
-Spigot/Paper 1.16.5+ API, Java 16 source/target, Java 17+ runtime.
+Spigot/Paper 1.16.5+ API, Java 16 source/target, Java 16+ runtime.
 </Card>
 
 <Card title="Discord" icon="message-square">

@@ -1,124 +1,55 @@
 ---
 title: "Moderation"
-description: "Ban sync, chat filtering, and player reports across Discord and Minecraft"
-icon: 'shield'
+description: "Punishment sync, chat filter and player reports"
+icon: "shield"
 ---
 
-# Moderation
-
-The Moderation module unifies moderation actions across Discord and Minecraft. Bans applied on one platform mirror to the other, a configurable chat filter blocks listed words and regex patterns, and players can file reports from in-game with cooldown-gated `/report`.
-
-## Overview
-
-Moderation combines three concerns: synchronized bans between Discord and Minecraft, a chat filter for both plain words and regular expressions, and an in-game reporting flow that respects verification and per-player cooldowns.
-
-<Features>
-  <Feature
-    icon="gavel"
-    title="Ban Synchronization"
-    description="Banning a player in Minecraft bans them on Discord, and vice versa, when sync-bans is enabled."
-  />
-  <Feature
-    icon="filter"
-    title="Chat Filtering"
-    description="Block plain words and regex patterns in chat, with a bypass permission for staff."
-  />
-  <Feature
-    icon="flag"
-    title="Player Reports"
-    description="In-game /report command with cooldowns and optional verification requirement."
-  />
-  <Feature
-    icon="scroll"
-    title="Audit Logging"
-    description="Moderation actions are logged to a dedicated mod-logs Discord channel."
-  />
-  <Feature
-    icon="shield-check"
-    title="Verification Gating"
-    description="Optionally require verification before a player can submit a report."
-  />
-</Features>
+Bridges moderation between Minecraft and Discord: logs punishments, mirrors actions between platforms, and provides the chat filter used by auto-moderation.
 
 ## Configuration
 
-All keys live under `features.moderation` in `plugins/XDiscordUltimate/config.yml`.
+Keys under `features.moderation`:
 
-```yaml
-features:
-  moderation:
-    enabled: true
-    sync-bans: true
-    log-channel: "mod-logs"
-    auto-moderate: true
-    report-cooldown-minutes: 5
-    require-verification-for-reports: true
-    filter-words:
-      - "badword"
-      - "anotherbadword"
-      - "regex:\\b(somepattern)\\b"
-```
+| Key | Default | Description |
+| --- | --- | --- |
+| `enabled` | `false` | Enables the module. |
+| `sync-bans` | `true` | Minecraft bans also ban the linked Discord user; Discord bans are applied to linked Minecraft players. |
+| `sync-kicks` | `false` | Post Minecraft kicks to Discord. |
+| `sync-mutes` | `false` | Sync mutes: Discord timeouts and the muted role mute the player in Minecraft chat. |
+| `muted-role` | `"Muted"` | Role ID (preferred) or name used for permanent mute sync. |
+| `log-channel` | `"mod-logs"` | Channel for moderation logs. |
+| `auto-moderate` | `true` | Enables the chat filter, spam check and Minecraft command logging. |
+| `report-cooldown-minutes` | `5` | Cooldown between `/report` uses. |
+| `require-verification-for-reports` | `true` | Only verified players can report. |
+| `filter-words` | list | Blocked words. Matches whole words and common endings (`-s`, `-es`, `-ed`, `-er`, `-ers`, `-ing`); `*` matches part of a word (`word*`). Entries starting with `regex:` are regular expressions. |
 
-### Key behavior
+## Chat filter behavior (auto-moderate)
 
-<AccordionGroup>
-<Accordion title="Ban sync & logging">
+A message is cancelled when it contains a filter word, six or more repeated letters (for example `aaaaaa`), or is longer than 5 characters and more than 70 percent uppercase. Filtered messages are logged to console, the database, and the Discord moderation channel.
 
-- **`sync-bans`** — When `true`, bans propagate between platforms. A Minecraft ban applies a Discord ban, and a Discord ban removes the player's access accordingly.
-- **`log-channel`** — Discord channel where moderation actions (bans, reports, filter hits) are logged (default `mod-logs`).
-- **`auto-moderate`** — When `true`, the chat filter runs automatically on player chat.
+Spam detection also needs `auto-moderate`: a repeated message, or more than 3 messages in a row, each sent within 1.5 seconds of the one before, is cancelled with a warning.
 
-</Accordion>
-<Accordion title="Reports">
+## Command logging
 
-- **`report-cooldown-minutes`** — Cooldown applied per player between reports (default `5`).
-- **`require-verification-for-reports`** — When `true`, only players who have completed [Verification](/xdiscord/features/verification) can submit reports. This prevents abuse from throwaway accounts.
+With `auto-moderate` enabled, `/ban`, `/tempban`, `/ban-ip`, `/kick`, `/mute`, `/tempmute`, and `/warn` are detected after they run and posted to the log channel. Tempban and tempmute durations are parsed from the command arguments.
 
-</Accordion>
-<Accordion title="Filter words">
+## Commands
 
-The `filter-words` list accepts two kinds of entries:
+- `/report <player> <reason>` - report a player. Alias: `/reportplayer`. Permission: `xdiscord.report` (default true).
 
-- **Plain words** — Matched literally (e.g. `badword`).
-- **Regex patterns** — Prefixed with `regex:` and evaluated as Java regular expressions (e.g. `regex:\b(somepattern)\b`).
+## Permissions
 
-Players with the `xdiscord.bypass.filter` permission skip the filter entirely.
+- `xdiscord.report` - send reports.
 
-</Accordion>
-</AccordionGroup>
+## Notes
 
-## Commands & Permissions
+- Players with `xdiscord.bypass.filter` skip the filter and the spam check. The node is part of `xdiscord.*`, so operators have it.
+- Mutes created by a Discord timeout end when the timeout ends.
+- Moderation history and muted players are persisted and reloaded when the module is enabled.
+- Discord bans are applied as Minecraft name bans with the reason "Discord Ban Sync".
+- Invalid or empty filter-word entries and duplicate punishment handlers are the usual cause of a noisy log channel; verify your list first.
 
-```bash
-# Report a player from in-game (alias: /reportplayer)
-/report <player> <reason>
-```
+## Related
 
-| Permission | Description |
-| --- | --- |
-| `xdiscord.bypass.filter` | Bypass the chat filter entirely. Grant to staff. |
-
-### Ban sync behavior
-
-When `sync-bans: true`, the direction is bidirectional:
-
-- Ban a player in Minecraft (e.g. `/ban`) → the bot applies a Discord ban to the linked account.
-- Ban a user on Discord → the corresponding Minecraft player is banned on the server.
-
-This requires the player to be [verified](/xdiscord/features/verification) so the bot knows which Discord account maps to which player.
-
-<Callout type="warning">
-Regex patterns are powerful and evaluated as Java regular expressions. A malformed or overly broad pattern can silently match far more than you intend — for example, `regex:abc` matches *any* chat containing `abc` anywhere. Always test new patterns on a staging server before enabling them in production, and anchor patterns with `\b` word boundaries where possible.
-</Callout>
-
-Moderation actions are persisted to the `moderation_logs` database table for audit.
-
-## Next Steps
-
-<Card title="Support Tickets" icon="ticket" href="/xdiscord/features/tickets">
-Route player complaints into private, transcript-backed support channels.
-</Card>
-
-<Card title="Permissions" icon="key" href="/xdiscord/commands/permissions">
-Full reference for every permission node, including the filter bypass.
-</Card>
+- [Verification](/xdiscord/features/verification)
+- [Admin alerts](/xdiscord/features/admin-alerts)

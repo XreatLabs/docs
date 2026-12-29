@@ -1,0 +1,43 @@
+---
+title: "Developer events"
+description: "Listen to RevPrac matches from another plugin"
+icon: "code"
+---
+
+RevPrac fires one Bukkit event, `RevPracMatchEvent`, for every step of a match. No artifact is published, so compile against the jar you built and add `depend: [RevPrac]` or `softdepend: [RevPrac]` to your `plugin.yml`.
+
+```java
+import io.github.xreatlabz.revprac.api.events.RevPracMatchEvent;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+
+public final class MatchListener implements Listener {
+
+    @EventHandler
+    public void onMatch(RevPracMatchEvent event) {
+        System.out.println(event.eventType() + ": " + event.domainEvent());
+    }
+}
+```
+
+| Method | Returns |
+| --- | --- |
+| `contractVersion()` | Version of the event format, currently `1` |
+| `eventType()` | Which step happened |
+| `domainEvent()` | The event object with the details |
+
+The steps are:
+
+| Event object | When |
+| --- | --- |
+| `DuelRequestAccepted` | A duel request was accepted |
+| `MatchCountdownStarted` | The countdown began |
+| `MatchStarted` | The fight began |
+| `MatchCompleted` | The match ended with a win, forfeit, timeout or shutdown |
+| `MatchSpectatorJoined` | Someone started watching |
+| `MatchSpectatorLeft` | Someone stopped watching |
+| `MatchTornDown` | Players were restored and the arena is free |
+
+<Note>
+The plugin is at version 0.1.0-SNAPSHOT. Classes outside `api` can change at any time.
+</Note>

@@ -1,65 +1,19 @@
 ---
-title: "Bedrock Edition Support"
-description: "Native Floodgate integration for Bedrock player authentication"
-icon: 'mobile'
+title: "Bedrock Players"
+description: "Geyser and Floodgate support"
+icon: "gamepad-2"
 ---
 
-# Bedrock Edition Support
+With [Geyser](https://geysermc.org/) and [Floodgate](https://geysermc.org/wiki/floodgate/), Bedrock players can join a Java server. Floodgate has already checked their Xbox account, so NexAuth lets them in **without registration or login** and sends them straight to a lobby.
 
-NexAuth provides native integration with Floodgate, allowing Bedrock Edition players to join Java Edition servers with proper authentication.
+## Setup
 
-## Overview
+1. Install Geyser and Floodgate where NexAuth runs: on the Velocity proxy, or on the single Paper server.
+2. Restart. NexAuth finds Floodgate by itself, and there is nothing to configure.
 
-Through Floodgate integration, Bedrock players can join your server while maintaining proper authentication and account management.
+## Good to know
 
-<Features>
-  <Feature 
-    icon="mobile"
-    title="Floodgate Integration"
-    description="Native support for Bedrock players via Floodgate plugin."
-  />
-  <Feature 
-    icon="user-check"
-    title="Auto-Registration"
-    description="Automatic account creation for Bedrock players."
-  />
-  <Feature 
-    icon="palette"
-    title="Skin Support"
-    description="Bedrock player skin handling and display."
-  />
-</Features>
-
-## Configuration
-
-```hocon
-# Sets which method should be used for creating fixed UUID when a new player is created.
-# Available Creators: RANDOM, CRACKED, MOJANG
-new-uuid-creator=CRACKED
-
-# Profile conflict resolution strategy: BLOCK, USE_OFFLINE, OVERWRITE
-profile-conflict-resolution-strategy=BLOCK
-```
-
-## Requirements
-
-- Floodgate plugin installed and configured
-- Geyser proxy or plugin for Bedrock connectivity
-- Proper Floodgate-Spigot integration
-
-## Bedrock-Specific Features
-
-- Auto-registration with Floodgate UUIDs
-- Skin loading and conversion
-- Separate authentication handling
-- Cross-platform chat support
-
-## Troubleshooting
-
-Ensure Floodgate is properly configured before enabling NexAuth Bedrock support.
-
-## Next Steps
-
-<Card title="Security Features" icon="shield" href="/nexauth/features/security">
-Learn about security features and best practices.
-</Card>
+- Bedrock players have no NexAuth account. Commands such as `/changepassword`, `/premium` and `/2fa` are not for them.
+- Floodgate puts a prefix in front of Bedrock names, a dot by default. Keep it, so that a Bedrock player never has the same name as a Java player.
+- Keep the `key.pem` of Floodgate secret. With it, someone could pose as any Bedrock player.
+- Without Floodgate, Bedrock players register and log in like everyone else.

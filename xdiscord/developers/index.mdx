@@ -4,8 +4,6 @@ description: "Build integrations and custom modules on top of XDiscordUltimate."
 icon: 'code'
 ---
 
-# XDiscordUltimate Developer Documentation
-
 Technical documentation for developers integrating with XDiscordUltimate, querying verified accounts, listening to the event bus, or writing custom modules.
 
 ## What You Can Do
@@ -95,17 +93,13 @@ The event bus is reflection-based: any method on a registered object whose singl
 
 XDiscordUltimate is not yet published to Maven Central. Depend on it through JitPack against the GitHub repository.
 
-<Callout type="warning">
-The coordinates below point at the GitHub `main` branch. Pin to a released tag (`v1.2.0`) or a specific commit for reproducible builds.
-</Callout>
-
 ```gradle
 repositories {
     maven { url 'https://jitpack.io' }
 }
 
 dependencies {
-    compileOnly 'com.github.xreatlabs:XDiscordUltimate:1.2.0'
+    compileOnly 'com.github.XreatLabs:XDiscordUltimate:1.6.0'
 }
 ```
 
@@ -120,14 +114,14 @@ Maven equivalent:
 </repositories>
 
 <dependency>
-  <groupId>com.github.xreatlabs</groupId>
+  <groupId>com.github.XreatLabs</groupId>
   <artifactId>XDiscordUltimate</artifactId>
-  <version>1.2.0</version>
+  <version>1.6.0</version>
   <scope>provided</scope>
 </dependency>
 ```
 
-If you need the absolute latest API, [build locally](/xdiscord/developers/building) and install to your local Maven repository with `./gradlew publishToMavenLocal`, then depend on `com.xreatlabs.xdiscordultimate:XDiscordUltimate:1.2.0`.
+For unreleased changes, [build the jar yourself](/xdiscord/developers/building) and add it to your project as a file dependency.
 
 ## Next Steps
 

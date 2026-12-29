@@ -1,0 +1,54 @@
+---
+title: "Installation"
+description: "Install EnderVaults and connect an economy"
+icon: "download"
+---
+
+<Steps>
+  <Step title="Install the jar">
+    Download it from [Modrinth](https://modrinth.com/plugin/endervault-mc), put it in the `plugins` folder and restart the server.
+  </Step>
+  <Step title="Test it">
+    Join and run `/ec`. Your ender chest opens. `/ec list` shows all vaults.
+  </Step>
+  <Step title="Set the prices">
+    Edit `plugins/EnderVaults/config.yml`, then run `/ec admin reload`. See [Configuration](/endervault/configuration#prices).
+  </Step>
+</Steps>
+
+## Economy
+
+Players can pay with money, with coins, or with whichever of the two you set a price for.
+
+| Currency | Needs | Option |
+| --- | --- | --- |
+| Money | [Vault](https://www.spigotmc.org/resources/vault.34315/) and an economy plugin | `economy.use-vault` |
+| PlayerPoints | PlayerPoints | `economy.use-playerpoints` |
+| Built-in coins | nothing | `economy.use-custom-coins` |
+
+Staff change built-in coins with `/ec admin coins`.
+
+<Note>
+On Folia, use VaultUnlocked instead of Vault. On Minecraft 1.7.10, Vault 1.7.3 does not start, so use an older version of Vault.
+</Note>
+
+## `/ec` belongs to another plugin
+
+EssentialsX and others also have `/ec`. Use `/echest`, `/ev` or `/endervaults:ec`.
+
+## Limitations
+
+- While vault 1 is the normal ender chest, it is not shared between servers. Others can only open it while its owner is online, and not on Folia. Set `vault-1-is-enderchest: false` to remove these limits
+- On Folia only one person at a time can have a vault open
+
+## Build from source
+
+You need JDK 8 or newer and Maven.
+
+```bash
+git clone https://github.com/XreatLabs/EnderVault.git
+cd EnderVault
+mvn clean package
+```
+
+The jar is written to `target/`. The database tests only run if `EV_TEST_MYSQL` is set to `host:port:database:user:password`.

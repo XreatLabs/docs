@@ -1,0 +1,50 @@
+---
+title: "Installation"
+description: "Install XreatOptimizer and check that it works"
+icon: "download"
+---
+
+<Steps>
+  <Step title="Install the jar">
+    Download it from [Modrinth](https://modrinth.com/plugin/xreatoptimizer), put it in the `plugins` folder and restart the server.
+  </Step>
+  <Step title="Check the load">
+    Run `/xreatopt stats`. It shows the tick time, the profile and the current distances.
+  </Step>
+  <Step title="Change settings if needed">
+    The defaults suit most servers. Otherwise edit `plugins/XreatOptimizer/config.yml` and run `/xreatopt reload`.
+  </Step>
+</Steps>
+
+<Warning>
+Do not combine it with another plugin that changes view distance, simulation distance or mob caps. They would overwrite each other.
+</Warning>
+
+## Generate the world in advance
+
+New terrain is one of the most expensive things on a server. Generate it before players get there:
+
+```
+/xreatopt pregen world 200 20
+```
+
+This generates 200 chunks in every direction at 20 chunks per second. It pauses while the server is busy. `/xreatopt pregen stop` ends it.
+
+## TPS is still low
+
+The plugin reduces load but cannot remove its cause.
+
+- `/xreatopt lag` lists the busiest chunks. Click one to teleport there
+- [spark](https://spark.lucko.me/) shows which plugins are slow
+
+## Build from source
+
+You need JDK 17 or newer. The jar also runs on Java 11.
+
+```bash
+git clone https://github.com/XreatLabs/Xreatoptimizer.git
+cd Xreatoptimizer
+./gradlew build
+```
+
+If the variable `DISCORD_WEBHOOK_URL` is set, the build uploads the jar to that webhook. Add `-x uploadToDiscord` to prevent this.

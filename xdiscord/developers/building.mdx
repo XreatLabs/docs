@@ -4,18 +4,14 @@ description: "Compile XDiscordUltimate from source with Gradle and shadow."
 icon: 'hammer'
 ---
 
-# Building from Source
-
 XDiscordUltimate is built with Gradle and the `com.gradleup.shadow` plugin. The output is a single shaded JAR ready to drop into a server's `plugins/` directory.
 
 ## Prerequisites
 
-<Checklist>
-- **Java 17+** runtime (project targets Java 16 source/compatibility for 1.16.5+ support)
+- **JDK 17 or newer** to build. The jar itself runs on Java 16
 - **Git** to clone the repository
 - **An IDE** — IntelliJ IDEA recommended
 - **Network access** on first run for Gradle to resolve dependencies
-</Checklist>
 
 ## Build Steps
 
@@ -35,7 +31,7 @@ cd XDiscordUltimate
 java -version
 ```
 
-You need Java 17 or newer at runtime. The build itself compiles against Java 16 source/target so the JAR loads on Minecraft 1.16.5+.
+You need JDK 17 or newer to build. The code is compiled for Java 16, so the JAR also loads on Minecraft 1.16.5.
 
 </Step>
 
@@ -53,10 +49,10 @@ You need Java 17 or newer at runtime. The build itself compiles against Java 16 
 
 ```bash
 ls build/libs/
-# XDiscordUltimate-1.2.0.jar
+# XDiscordUltimate-1.6.0.jar
 ```
 
-Copy `build/libs/XDiscordUltimate-1.2.0.jar` into your server's `plugins/` directory.
+Copy `build/libs/XDiscordUltimate-1.6.0.jar` into your server's `plugins/` directory.
 
 </Step>
 </Steps>
@@ -74,7 +70,7 @@ plugins {
 }
 
 group = 'com.xreatlabs.xdiscordultimate'
-version = '1.2.0'
+version = '1.6.0'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_16
@@ -107,7 +103,7 @@ dependencies {
     compileOnly 'com.github.MilkBowl:VaultAPI:1.7'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
-    testImplementation 'org.mockito:mockito-core:5.5.0'
+    testImplementation 'org.mockito:mockito-core:5.20.0'
 }
 
 shadowJar {
@@ -117,9 +113,9 @@ shadowJar {
 }
 ```
 
-<Callout type="info">
+<Info>
 JDA, HikariCP, and every JDBC driver are declared `compileOnly`. The `libby-bukkit` runtime loader (`LibraryManager`) downloads them at server startup, which keeps the published JAR small and avoids classpath conflicts with other plugins. Only Libby itself is `implementation` and actually shaded into the JAR.
-</Callout>
+</Info>
 
 ## The `uploadToDiscord` Task
 
@@ -138,9 +134,9 @@ task uploadToDiscord(type: Exec) {
 build.finalizedBy uploadToDiscord
 ```
 
-<Callout type="warning">
+<Warning>
 Because `build.finalizedBy uploadToDiscord`, running `./gradlew build` always attempts the upload as its final step. The task is guarded by `onlyIf`: if `DISCORD_WEBHOOK_URL` is not present in a `.env` file at the project root, it prints a skip notice and does nothing. It never fails the build and never sends anything unless you opt in by setting the variable.
-</Callout>
+</Warning>
 
 If you want the JAR without the webhook step, use `./gradlew shadowJar` directly — that task has no dependency on `uploadToDiscord`.
 

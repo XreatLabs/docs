@@ -1,0 +1,63 @@
+---
+title: "Commands and permissions"
+description: "All RevPrac commands"
+icon: "terminal"
+---
+
+## Players
+
+| Command | Description |
+| --- | --- |
+| `/duel <player> <arena> <kit>` | Send a duel request |
+| `/duel rematch <player>` | Ask for a rematch |
+| `/duel accept <player>` | Accept a request |
+| `/duel deny <player>` | Decline a request |
+| `/duel cancel <player>` | Cancel your own request |
+| `/duel spectate <player>` | Watch a player's match |
+| `/duel forfeit` | Give up the match |
+| `/queue join <ranked\|unranked> <kit>` | Join a queue |
+| `/queue leave` | Leave the queue |
+| `/queue status` | Show your queue |
+| `/stats summary <kit>` | Show your results with a kit |
+| `/stats history [page]` | Show your past matches |
+
+`/duel request <player> <arena> <kit>` is the long form, for players whose name equals a subcommand.
+
+## Staff
+
+| Command | Description |
+| --- | --- |
+| `/revprac arena create <id> <radius>` | Create an arena around you |
+| `/revprac kit save <id>` | Save your inventory as a kit |
+| `/revprac reload registries` | Reload `arenas.yml` and `kits.yml` |
+| `/revprac status` | Database, season, arenas, kits, queues and matches |
+| `/revprac metrics` | Counters since the last start |
+| `/revprac audit [1-100]` | Recent staff actions, 5 by default |
+| `/revprac season list` | List seasons |
+| `/revprac season create <id>` | Create a season |
+| `/revprac season activate <id>` | Make a season the current one |
+| `/revprac integrations` | Show whether FastBoard, PlaceholderAPI, TAB and CombatLogX are present |
+| `/records summary <player> <kit>` | A player's results with a kit |
+| `/records history <player> [page]` | A player's past matches |
+| `/records export <player>` | Write a player's records to a file |
+| `/records import <file>` | Read a records file |
+
+`/revprac integrations` only detects those plugins. RevPrac does not add placeholders or scoreboards for them yet.
+
+### Moving records
+
+Exports are written to `exports/player-records/<uuid>.yml` in the plugin folder. To import one, copy it to `imports/player-records/` and run `/records import <uuid>.yml`.
+
+## Permissions
+
+| Permission | Default | Allows |
+| --- | --- | --- |
+| `revprac.duel` | everyone | `/duel` |
+| `revprac.queue` | everyone | `/queue` |
+| `revprac.stats` | everyone | `/stats` |
+| `revprac.admin` | operators | `/revprac` |
+| `revprac.records` | operators | `/records` |
+| `revprac.records.lookup` | operators | `/records summary` and `history` |
+| `revprac.records.transfer` | operators | `/records export` and `import` |
+
+The last two also need `revprac.records`.

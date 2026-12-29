@@ -1,0 +1,114 @@
+---
+title: "Installation"
+description: "Install Helium and log in for the first time"
+icon: "download"
+---
+
+You need Git, Node.js 20 (16 is the minimum), a Pterodactyl panel where you are an admin, and a domain for the dashboard.
+
+<Steps>
+  <Step title="Create a Pterodactyl key">
+    In the panel's admin area, open **Application API** and create a key with read and write access to everything. It starts with `ptla_`.
+  </Step>
+  <Step title="Create a Discord application">
+    Create an application in the [Discord Developer Portal](https://discord.com/developers/applications). Under **OAuth2**, copy the client ID and secret and add this redirect:
+
+    ```
+    https://dash.example.com/callback
+    ```
+  </Step>
+  <Step title="Download Helium">
+    ```bash
+    git clone https://github.com/XreatLabs/Helium.git
+    cd Helium
+    npm install
+    cp settings.example.json settings.json
+    ```
+  </Step>
+  <Step title="Edit settings.json">
+    Change these values and leave the rest for later:
+
+    | Option | Value |
+    | --- | --- |
+    | `pterodactyl.domain` | Panel address, without `/` at the end |
+    | `pterodactyl.key` | The `ptla_` key |
+    | `website.secret` | A long random text |
+    | `api.client.api.code` | Another long random text |
+    | `api.client.oauth2.id` | Discord client ID |
+    | `api.client.oauth2.secret` | Discord client secret |
+    | `api.client.oauth2.link` | `https://dash.example.com` |
+
+    `openssl rand -hex 32` creates a random text.
+  </Step>
+  <Step title="Start it">
+    ```bash
+    npm run migrate
+    npm start
+    ```
+
+    Helium listens on port 3000. Change it with `website.port`.
+  </Step>
+</Steps>
+
+<Warning>
+Never keep the default `website.secret` and `api.client.api.code`. They are public, and the second one lets anyone change coins and resources.
+</Warning>
+
+`./install` does the download and setup steps with questions. With Bun, use `bun install` and `bun run start:bun`.
+
+## HTTPS with NGINX
+
+The AFK page needs the WebSocket part.
+
+```nginx
+server {
+    listen 80;
+    server_name dash.example.com;
+    return 301 https://$server_name$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name dash.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/dash.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/dash.example.com/privkey.pem;
+
+    location /ws {
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://localhost:3000/ws;
+    }
+
+    location / {
+        proxy_pass http://localhost:3000/;
+        proxy_buffering off;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+Block port 3000 in the firewall so that visitors can only use HTTPS.
+
+## Become an admin
+
+Give your account admin rights in the Pterodactyl panel, then log out of Helium and in again. The admin pages are at `/admin` and `/settings`.
+
+## Update
+
+Back up `settings.json` and `database.sqlite` first. Both are kept by the update.
+
+```bash
+git pull origin master
+npm install
+npm run migrate
+```
+
+Compare `settings.example.json` with your file for new options, then restart Helium.

@@ -1,112 +1,50 @@
 ---
-title: "The Module System"
-description: "How XDiscordUltimate's 19 toggleable modules are organized, loaded, and reloaded"
-icon: 'blocks'
+title: "Module System"
+description: "How the 20 modules are enabled, reloaded and connected"
+icon: "blocks"
 ---
 
-# The Module System
+Every major feature is a module. The module manager registers each module under a config key, enables it when `features.<key>.enabled` is true, and skips modules whose declared dependencies are disabled.
 
-XDiscordUltimate is built from 19 independent modules, each living under `features.*` in `plugins/XDiscordUltimate/config.yml`. Every module is toggled with `enabled: true|false`, declares its dependencies, and owns its own config section, Discord slash commands, and lifecycle.
+## Module keys
 
-## Architecture at a Glance
+Enable or disable a module with `features.<key>.enabled` in config.yml:
 
-```mermaid
-flowchart LR
-    A[ModuleManager] --> B[Register modules]
-    B --> C[Check @DependsOn]
-    C --> D[Enable modules]
-    D --> E[onDiscordReady]
-    E --> F[Slash + text commands]
-    F --> G[disable / reload]
-```
+`chat-bridge`, `server-logging`, `verification`, `server-control`, `admin-alerts`, `tickets`, `moderation`, `bot-console`, `announcements`, `player-stats`, `server-status`, `booster-perks`, `welcome-dm`, `leaderboard`, `activity-roles`, `voice-channels`, `economy-bridge`, `server-ip`, `whitelist`, `role-menus`
 
-- **`Module`** — abstract base class. Each module implements `getName`, `getDescription`, `enable`, `disable`, `onDiscordReady`, `getSlashCommands`, `handleSlashCommand`, `handleTextCommand`, `reload`, `reloadConfig`, and `isEnabled`.
-- **`@DependsOn({"module-key"})`** — declares a module's dependencies. The manager verifies each dependency is enabled before enabling the module.
-- **`ModuleManager`** — registers modules, checks dependencies, enables them, and exposes lookups to the rest of the plugin.
+A module's config path is its display name lowercased with spaces replaced by hyphens; for example "Server Control" maps to `features.server-control`.
 
-The public API on `ModuleManager`:
+## Lifecycle
 
-| Method | Returns |
-| --- | --- |
-| `getModule(key)` | Module by string key |
-| `getModule(Class)` | Module by class |
-| `getModules()` | All registered modules |
-| `isModuleActive(key)` | Whether a module is enabled and loaded |
-| `reloadModules()` | Reload module state |
-| `reloadModuleConfigs()` | Re-read each module's `features.<key>` section |
+1. `loadModules()` registers all modules.
+2. A module whose `features.<key>.enabled` is false is logged as disabled and never enabled.
+3. `@DependsOn` is checked next: when a listed dependency is disabled, the module is skipped with a warning. Tickets declares `@DependsOn("verification")`.
+4. Enabled modules run `onEnable()`, then `onDiscordReady()` once JDA connects.
+5. Enabled modules can contribute Discord slash commands through `getSlashCommands`, dispatched to `handleSlashCommand`.
 
-Each module reads only its own `features.<key>` section and may register Discord slash commands and handle text commands.
+## Commands
 
-## Module Lifecycle
+- `/xdiscord modules` - list every module with enabled/disabled status and description.
+- `/xdiscord reload` - reload config.yml, messages, module configs, admin IDs, and bot activity.
+- `/xdiscord reload <module>` - restart one module (disable, then enable). Accepts the config key or the display name; unknown names return an error.
+- `/xdiscord status` - show enabled module count, Discord and database state, memory, and players.
 
-<Steps>
-<Step title="Register">
-`ModuleManager` discovers and registers every module.
-</Step>
-<Step title="Dependency check">
-For each module, `@DependsOn` is resolved. If a required module is disabled or missing, this module is skipped.
-</Step>
-<Step title="Enable">
-`enable()` runs once the bot is configured. The module reads its config and prepares state.
-</Step>
-<Step title="Discord ready">
-`onDiscordReady()` fires when JDA connects — modules register slash commands and start Discord-facing work here.
-</Step>
-<Step title="Disable">
-On shutdown or reload, `disable()` tears down listeners, scheduled tasks, and Discord hooks.
-</Step>
-</Steps>
+All `/xdiscord` subcommands require `xdiscord.admin`.
 
-## All 19 Modules
+## Embed styling
 
-| Key | What it does |
-| --- | --- |
-| `chat-bridge` | Two-way chat between in-game and a Discord channel |
-| `server-logging` | Logs server events to Discord |
-| `verification` | Links Discord accounts to Minecraft accounts |
-| `server-control` | Runs restart/stop/kick/tps/list from Discord |
-| `admin-alerts` | DMs/mentions admins on TPS or RAM threshold breaches |
-| `tickets` | Support ticket system in Discord |
-| `moderation` | Discord-side moderation tooling |
-| `bot-console` | Run server commands from Discord |
-| `announcements` | In-game titles plus optional Discord messages |
-| `player-stats` | Tracks joins, messages, deaths, playtime, first/last seen |
-| `server-status` | Reports server status to Discord |
-| `booster-perks` | Grants a group + rewards to Discord server boosters |
-| `welcome-dm` | DMs new or newly-verified players |
-| `leaderboard` | Auto-updating leaderboard embed |
-| `activity-roles` | Awards Discord roles by playtime |
-| `voice-channels` | Player-count status channel + dynamic voice channels |
-| `economy-bridge` | Links Discord to in-game balances via Vault |
-| `server-ip` | `/ip` command posting the server address |
-| `whitelist` | Discord-driven whitelist requests and approvals |
+Keys under `messages.embeds` override module embed styling (color, footer, thumbnail, and so on). Available ids: `stats`, `ticket-panel`, `ticket-welcome`, `ticket-closed`, `announcement`, `server-status`, `leaderboard`, `event`.
 
-## Operator Tips
+## Notes
 
-```bash
-# List every module and whether it's active
-/xdiscord modules
+- `reloadModule` restarts a module, so Discord resources such as the ticket panel are recreated.
+- A plain `/xdiscord reload` applies new settings to every module, and starts or stops modules whose `enabled` value or dependency changed. The slash commands are refreshed when a module started or stopped. Most modules restart; those with running sessions, such as tickets and voice channels, keep them.
+- If config.yml has a YAML mistake, the reload reports it and leaves the file untouched.
+- After changing the bot token or guild ID, run `/xdiscord reconnect`.
+- Dependencies are checked at startup and on `/xdiscord reload`. A module stops when a module it depends on is turned off, and does not start when that module failed to start.
+- The console logs "Module disabled in config: &lt;name>" for each module that stays off, which helps when debugging a feature.
 
-# Apply config changes without a full restart
-/xdiscord reload
-```
+## Related
 
-<Callout type="tip">
-Enable verbose per-module logging with `general.debug: true`. This surfaces dependency resolution, enable/disable events, and command registration — invaluable when a module silently fails to load.
-</Callout>
-
-<Callout type="warning">
-Disabling a module also disables its dependents. If another module declares `@DependsOn({"verification"})` and you turn `verification` off, the dependent will not enable. Check `/xdiscord modules` after toggling to confirm the cascade.
-</Callout>
-
-## Next Steps
-
-<Columns cols={2}>
-<Card title="Developer Module API" icon="code" href="/xdiscord/developers/modules">
-Build your own module on the `Module` base class.
-</Card>
-
-<Card title="Configuration" icon="settings" href="/xdiscord/configuration">
-Full reference for every `features.<key>` section.
-</Card>
-</Columns>
+- [Writing modules](/xdiscord/developers/modules)
+- [All features](/xdiscord/features)
