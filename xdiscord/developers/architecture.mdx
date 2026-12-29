@@ -1,7 +1,7 @@
 ---
 title: "Architecture"
 description: "Internal architecture and system design of XDiscordUltimate."
-icon: 'building-2'
+icon: 'building'
 ---
 
 XDiscordUltimate is a modular Bukkit plugin that bridges a Minecraft server and a Discord bot. A small core orchestrates a `ModuleManager`, a JDA-backed `DiscordManager`, an async `DatabaseManager`, and a reflection-based event bus. Every feature is implemented as a `Module`.
@@ -228,7 +228,7 @@ public class PlayerVerifiedEvent {
 Spigot/Paper 1.16.5+ API, Java 16 source/target, Java 16+ runtime.
 </Card>
 
-<Card title="Discord" icon="message-square">
+<Card title="Discord" icon="message">
 JDA 5.0.0-beta.18 (fetched at runtime by Libby).
 </Card>
 
@@ -243,7 +243,7 @@ LuckPerms 5.4, PlaceholderAPI 2.11.3, Vault 1.7 (all compileOnly).
 
 ## Next Steps
 
-<Card title="Writing Modules" icon="blocks" href="/xdiscord/developers/modules">
+<Card title="Writing Modules" icon="cubes" href="/xdiscord/developers/modules">
 Implement a feature on the `Module` abstraction.
 </Card>
 

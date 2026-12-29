@@ -1,7 +1,7 @@
 ---
 title: "Writing Modules"
 description: "Add features to XDiscordUltimate by extending the Module abstraction."
-icon: 'blocks'
+icon: 'cubes'
 ---
 
 XDiscordUltimate features are built on a single abstraction: `com.xreatlabs.xdiscordultimate.modules.Module`. A module owns its lifecycle, reads its own `features.<name>` config section, and optionally contributes slash commands and text commands to the Discord bot.
@@ -245,6 +245,6 @@ Always gate side effects behind the feature flag and `isEnabled()` so a disabled
 The event bus your module can publish to and listen on.
 </Card>
 
-<Card title="Architecture" icon="building-2" href="/xdiscord/developers/architecture">
+<Card title="Architecture" icon="building" href="/xdiscord/developers/architecture">
 How modules, the manager, and the event bus interact at runtime.
 </Card>

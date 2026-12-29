@@ -214,6 +214,12 @@
         "tab": "More Plugins",
         "groups": [
           {
+            "group": "More Plugins",
+            "pages": [
+              "more-plugins"
+            ]
+          },
+          {
             "group": "EnderVaults",
             "pages": [
               "endervault/index",
