@@ -1,0 +1,30 @@
+---
+title: "Commands"
+description: "Proxy and console commands of NexLimbo"
+icon: "terminal"
+---
+
+## On the proxy
+
+| Command | Description | Permission |
+| --- | --- | --- |
+| `/limbohelp` | Show the commands | none |
+| `/limboconn <limbo>` | Number of players on a limbo | `limbo.connection` |
+| `/limbostart <limbo>` | Start a limbo | `limbo.start` |
+| `/limbostop <limbo>` | Stop a limbo | `limbo.stop` |
+| `/mem` or `/memory` | Memory use of the whole proxy | `limbo.memory` |
+
+`<limbo>` is the name from `config.yml`. All limbos start together with the proxy.
+
+<Note>
+In version 1.0.0 the help text lists `/limbomem`, but the command is `/mem`.
+</Note>
+
+## Standalone console
+
+| Command | Description |
+| --- | --- |
+| `help` | Show the commands |
+| `conn` | Number of connected players |
+| `mem` | Memory use |
+| `stop` | Shut down |

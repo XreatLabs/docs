@@ -1,0 +1,46 @@
+---
+title: "XreatOptimizer"
+description: "Keeps TPS stable by lowering expensive settings only under load"
+icon: "gauge"
+---
+
+XreatOptimizer measures how long your server needs per tick. While there is headroom it changes nothing. When ticks get too expensive, it lowers the settings that cost the most and that players notice least. It restores them when the load is gone.
+
+| | |
+| --- | --- |
+| **Version** | 2.0.1 |
+| **Minecraft** | 1.16.5 to 26.4.1 |
+| **Server** | Paper, Purpur or another Paper fork. Spigot and CraftBukkit are not supported |
+| **Java** | 11 or newer, or what your Minecraft version needs |
+| **License** | MIT |
+
+## Profiles
+
+Every two seconds the plugin picks a profile from the tick time (MSPT, average of five seconds). A tick has 50 ms. Above that, TPS drops below 20.
+
+| Profile | Tick time | Simulation distance | View distance | Natural mob cap |
+| --- | --- | --- | --- | --- |
+| LIGHT | up to 40 ms | your setting | your setting | 100% |
+| NORMAL | up to 47 ms | at most 8 | at most 10 | 100% |
+| AGGRESSIVE | up to 60 ms | at most 6 | at most 8 | 75% |
+| EMERGENCY | above 60 ms | at most 4 | at most 6 | 50% |
+
+- Limits tighten at once and relax one profile at a time
+- A distance is never raised above the world's own setting
+- One long freeze does not change the profile. Only lasting load does
+- High memory use after garbage collection counts too: 75% selects NORMAL, 84% AGGRESSIVE and 90% EMERGENCY
+
+<Columns cols={2}>
+  <Card title="Installation" icon="download" href="/xreatoptimizer/installation">
+    Install it and read the first numbers.
+  </Card>
+  <Card title="Configuration" icon="settings" href="/xreatoptimizer/configuration">
+    Thresholds, distances and optional features.
+  </Card>
+  <Card title="Safety guide" icon="shield" href="/xreatoptimizer/safety">
+    What happens to farms, mobs and items.
+  </Card>
+  <Card title="Monitoring" icon="chart-line" href="/xreatoptimizer/monitoring">
+    Dashboard, Prometheus and Discord alerts.
+  </Card>
+</Columns>

@@ -4,8 +4,6 @@ description: "Introduction to the XDiscordUltimate API for developers and integr
 icon: 'book'
 ---
 
-# API Overview
-
 The XDiscordUltimate API exposes the plugin's core services — database, events, modules, Discord bot, and optional hooks — so your plugin can read linked-account state, react to verification, and integrate with the running Discord guild.
 
 ## Getting Started
@@ -21,7 +19,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'com.github.xreatlabs:XDiscordUltimate:1.2.0'
+    compileOnly 'com.github.XreatLabs:XDiscordUltimate:1.6.0'
 }
 ```
 
@@ -36,9 +34,9 @@ dependencies {
 
 <dependencies>
     <dependency>
-        <groupId>com.github.xreatlabs</groupId>
+        <groupId>com.github.XreatLabs</groupId>
         <artifactId>XDiscordUltimate</artifactId>
-        <version>1.2.0</version>
+        <version>1.6.0</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -70,9 +68,9 @@ public class MyPlugin extends JavaPlugin {
 }
 ```
 
-<Callout type="info">
+<Info>
 Declare XDiscordUltimate as a `depend` or `softdepend` in your `plugin.yml` so it loads before your plugin. Without it, `getInstance()` may return `null` during `onEnable`.
-</Callout>
+</Info>
 
 ## Core Services
 
@@ -137,13 +135,11 @@ String mcName  = db.getMinecraftUuidSync(discordId) != null
 
 ## Best Practices
 
-<Checklist>
 - Null-check `XDiscordUltimate.getInstance()` before touching any service.
 - Never block the main thread for database work — use the `CompletableFuture` APIs.
 - Treat lookup results as nullable: unlinked players return `null`, not an exception.
 - Register/unregister event listeners in `onEnable`/`onDisable` to avoid leaks on reload.
 - Guard LuckPerms and PlaceholderAPI usage with the `isEnabled()` checks — they are optional.
-</Checklist>
 
 ## Next Steps
 

@@ -1,316 +1,80 @@
 ---
-title: "Authentication Providers"
-description: "Custom authentication providers for specialized authentication needs"
-icon: 'cogs'
+title: "Providers"
+description: "What NexAuthPlugin gives you"
+icon: "boxes"
 ---
 
-# Authentication Providers
+`NexAuthPlugin<P, S>` is the entry point. [API Overview](/nexauth/api/overview#get-the-instance) shows how to get it.
 
-NexAuth's provider system allows you to create custom authentication providers for specialized authentication needs.
+| Method | Returns |
+| --- | --- |
+| `getAuthorizationProvider()` | Login state of players |
+| `getEventProvider()`, `getEventTypes()` | [Events](/nexauth/api/events) |
+| `getDatabaseProvider()` | [Accounts](/nexauth/api/database) |
+| `getCryptoProvider(id)`, `getDefaultCryptoProvider()` | [Password hashing](/nexauth/api/crypto) |
+| `getPremiumProvider()` | Lookups at Mojang |
+| `getServerHandler()` | Lobby and limbo selection |
+| `getPlatformHandle()` | Platform-independent actions, such as moving or kicking a player |
+| `getTOTPProvider()` | Creates and checks 2FA codes. `null` if 2FA is not available |
+| `getEmailHandler()` | Sends emails. `null` if email is off |
+| `getLimboIntegration()` | Creates limbo servers. `null` on Paper |
+| `getMessages()`, `getLogger()` | Texts and logging |
+| `getPlayerForUUID(uuid)`, `isPresent(uuid)` | Online players |
+| `validPassword(password)` | Checks the length and the list of forbidden passwords |
+| `getVersion()`, `getParsedVersion()`, `getDataFolder()` | Plugin information |
 
-## Provider Interface
-
-### Basic Provider
-
-```java
-public interface AuthProvider {
-    /**
-     * Authenticate a player with given credentials
-     */
-    AuthResult authenticate(String username, String password);
-    
-    /**
-     * Register a new account
-     */
-    AuthResult register(String username, String password);
-    
-    /**
-     * Check if username is premium
-     */
-    boolean isPremium(String username);
-    
-    /**
-     * Get UUID for username
-     */
-    UUID getUUID(String username);
-    
-    /**
-     * Get provider name
-     */
-    String getName();
-}
-```
-
-## Built-in Providers
-
-### PremiumAuthProvider
-
-Handles Minecraft premium authentication:
+## AuthorizationProvider
 
 ```java
-PremiumAuthProvider provider = new PremiumAuthProvider(sessionServer);
-
-// Authenticate premium player
-AuthResult result = provider.authenticate(username, null);
-
-if (result.isSuccess()) {
-    UUID premiumUUID = result.getUUID();
-    // Handle premium authentication
-}
+boolean isAuthorized(P player);
+boolean isAwaiting2FA(P player);
+void authorize(User user, P player, AuthenticatedEvent.AuthenticationReason reason);
+boolean confirmTwoFactorAuth(P player, Integer code, User user);
 ```
 
-### OfflineAuthProvider
-
-Handles offline/cracked authentication:
+`authorize` logs a player in without a password. Call it only after your plugin has checked the identity itself:
 
 ```java
-OfflineAuthProvider provider = new OfflineAuthProvider(database);
+var user = nexAuth.getDatabaseProvider().getByUUID(player.getUniqueId());
 
-// Authenticate with password
-AuthResult result = provider.authenticate(username, password);
-
-if (result.isSuccess()) {
-    // Handle offline authentication
-}
+nexAuth.getAuthorizationProvider()
+    .authorize(user, player, AuthenticatedEvent.AuthenticationReason.LOGIN);
 ```
 
-### FloodgateAuthProvider
-
-Handles Bedrock player authentication:
+## PremiumProvider
 
 ```java
-FloodgateAuthProvider provider = new FloodgateAuthProvider(floodgate);
-
-// Authenticate Bedrock player
-AuthResult result = provider.authenticate(username, floodgateUUID);
-
-if (result.isSuccess()) {
-    // Handle Bedrock authentication
-}
+PremiumUser getUserForName(String name) throws PremiumException;
+PremiumUser getUserForUUID(UUID uuid) throws PremiumException;
 ```
 
-## Custom Providers
+`PremiumUser` has `uuid()`, `name()` and `reliable()`. `PremiumException.getIssue()` is `THROTTLED`, `SERVER_EXCEPTION` or `UNDEFINED`.
 
-### Creating Custom Provider
+Both methods send a web request. Do not call them on the main thread.
+
+## ServerHandler
 
 ```java
-public class CustomAuthProvider implements AuthProvider {
-    private final CustomAuthService service;
-    
-    public CustomAuthProvider(CustomAuthService service) {
-        this.service = service;
-    }
-    
-    @Override
-    public AuthResult authenticate(String username, String password) {
-        try {
-            // Call custom authentication service
-            boolean valid = service.authenticate(username, password);
-            
-            if (valid) {
-                return AuthResult.success()
-                    .withUUID(service.getUUID(username))
-                    .withPremium(service.isPremium(username));
-            } else {
-                return AuthResult.failure("Invalid credentials");
-            }
-        } catch (Exception e) {
-            return AuthResult.failure("Authentication error: " + e.getMessage());
-        }
-    }
-    
-    @Override
-    public AuthResult register(String username, String password) {
-        if (service.userExists(username)) {
-            return AuthResult.failure("User already exists");
-        }
-        
-        boolean created = service.createUser(username, password);
-        return created ? 
-            AuthResult.success() : 
-            AuthResult.failure("Failed to create user");
-    }
-    
-    @Override
-    public boolean isPremium(String username) {
-        return service.isPremium(username);
-    }
-    
-    @Override
-    public UUID getUUID(String username) {
-        return service.getUUID(username);
-    }
-    
-    @Override
-    public String getName() {
-        return "custom";
-    }
-}
+S chooseLobbyServer(User user, P player, boolean remember, boolean fallback)
+    throws EventCancelledException;
+S chooseLimboServer(User user, P player);
+
+Multimap<String, S> getLobbyServers();
+Collection<S> getLimboServers();
+
+void registerLobbyServer(S server);
+void registerLobbyServer(S server, String forcedHost);
+void registerLimboServer(S server);
 ```
 
-### Registering Custom Provider
+## PlatformHandle
 
 ```java
-// Create provider instance
-CustomAuthProvider provider = new CustomAuthProvider(customService);
-
-// Register with NexAuth
-NexAuthAPI api = NexAuthAPI.getInstance();
-api.registerProvider("custom", provider);
-
-// Set as default provider (optional)
-api.setDefaultProvider("custom");
+CompletableFuture<Throwable> movePlayer(P player, S to);
+void kick(P player, Component reason);
+S getServer(String name, boolean limbo);
+Audience getAudienceForPlayer(P player);
+UUID getUUIDForPlayer(P player);
+String getUsernameForPlayer(P player);
+String getIP(P player);
 ```
-
-## Provider Configuration
-
-### Provider Priority
-
-NexAuth automatically handles provider priority:
-1. Premium accounts (Mojang authentication)
-2. Offline accounts (password authentication)
-3. Floodgate accounts (Bedrock players)
-
-No manual provider configuration is required.
-
-### Dynamic Provider Loading
-
-```java
-// Load provider from configuration
-String providerClass = config.getString("providers.custom.class");
-AuthProvider provider = (AuthProvider) Class
-    .forName(providerClass)
-    .getDeclaredConstructor()
-    .newInstance();
-
-// Configure provider
-if (provider instanceof Configurable) {
-    ((Configurable) provider).configure(config.getSection("providers.custom.settings"));
-}
-
-// Register provider
-api.registerProvider("custom", provider);
-```
-
-## Advanced Features
-
-### Provider Chaining
-
-```java
-// Chain multiple providers
-ChainedAuthProvider chainedProvider = new ChainedAuthProvider();
-chainedProvider.addProvider(new PremiumAuthProvider());
-chainedProvider.addProvider(new OfflineAuthProvider());
-chainedProvider.addProvider(new CustomAuthProvider());
-
-// Try each provider in order
-AuthResult result = chainedProvider.authenticate(username, password);
-
-if (result.isSuccess()) {
-    String providerName = result.getProviderName();
-    // Handle successful authentication
-}
-```
-
-### Provider Decorators
-
-```java
-// Add caching to provider
-CachingAuthProvider cachedProvider = new CachingAuthProvider(
-    new CustomAuthService(),
-    Caffeine.newBuilder()
-        .expireAfterWrite(5, TimeUnit.MINUTES)
-        .maximumSize(1000)
-        .build()
-);
-
-// Add logging
-LoggingAuthProvider loggingProvider = new LoggingAuthProvider(
-    cachedProvider,
-    logger
-);
-
-// Add rate limiting
-RateLimitedAuthProvider rateLimitedProvider = new RateLimitedAuthProvider(
-    loggingProvider,
-    RateLimiter.create(10, TimeUnit.MINUTES)
-);
-```
-
-## Error Handling
-
-### Provider Errors
-
-```java
-try {
-    AuthResult result = provider.authenticate(username, password);
-    
-    if (result.isSuccess()) {
-        // Success
-    } else {
-        // Handle specific errors
-        switch (result.getErrorType()) {
-            case INVALID_CREDENTIALS:
-                // Handle invalid credentials
-                break;
-            case ACCOUNT_LOCKED:
-                // Handle locked account
-                break;
-            case PROVIDER_ERROR:
-                // Handle provider error
-                break;
-        }
-    }
-} catch (ProviderException e) {
-    // Handle provider-specific exceptions
-    logger.error("Provider error: " + e.getMessage());
-}
-```
-
-## Testing
-
-### Mock Provider for Testing
-
-```java
-public class MockAuthProvider implements AuthProvider {
-    private final Map<String, String> users = new HashMap<>();
-    
-    public MockAuthProvider() {
-        // Add test users
-        users.put("testuser", "password");
-    }
-    
-    @Override
-    public AuthResult authenticate(String username, String password) {
-        String storedPassword = users.get(username);
-        if (storedPassword != null && storedPassword.equals(password)) {
-            return AuthResult.success();
-        }
-        return AuthResult.failure("Invalid credentials");
-    }
-    
-    // Implement other methods...
-}
-
-// Use in tests
-MockAuthProvider mockProvider = new MockAuthProvider();
-api.registerProvider("mock", mockProvider);
-api.setDefaultProvider("mock");
-```
-
-## Best Practices
-
-<Checklist>
-- ✅ Handle exceptions gracefully
-- ✅ Log authentication attempts
-- ✅ Implement proper error handling
-- ✅ Thread-safe implementation
-- ✅ Efficient database operations
-- ✅ Proper input validation
-</Checklist>
-
-## Next Steps
-
-<Card title="Database API" icon="database" href="/nexauth/api/database">
-Database integration and abstraction layer.
-</Card>

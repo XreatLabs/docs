@@ -1,0 +1,45 @@
+---
+title: "Developer API"
+description: "React to load changes from another plugin"
+icon: "code"
+---
+
+No artifact is published. Compile against the plugin jar and add `softdepend: [XreatOptimizer]` to your `plugin.yml`.
+
+```java
+import com.xreatlabs.xreatoptimizer.api.OptimizationEvent;
+import com.xreatlabs.xreatoptimizer.api.XreatOptimizerAPI;
+
+@Override
+public void onEnable() {
+    XreatOptimizerAPI.registerEventListener(this, event -> {
+        if (event instanceof OptimizationEvent.ProfileChangeEvent) {
+            OptimizationEvent.ProfileChangeEvent change =
+                (OptimizationEvent.ProfileChangeEvent) event;
+            getLogger().info(change.getOldProfile() + " -> " + change.getNewProfile());
+        }
+    });
+}
+
+@Override
+public void onDisable() {
+    XreatOptimizerAPI.unregisterAll(this);
+}
+```
+
+These are not Bukkit events, so `@EventHandler` does not work for them.
+
+| Event | When | Values |
+| --- | --- | --- |
+| `BeforeOptimizationEvent` | Before each check, every two seconds. Can be cancelled | `getProfile()`, `getTps()`, `getMemoryPercent()` |
+| `ProfileChangeEvent` | Before a profile change. Can be cancelled | `getOldProfile()`, `getNewProfile()`, `getReason()` |
+| `AfterOptimizationEvent` | After each check | `getProfile()`, `getExecutionTimeMs()`, `isSuccess()` |
+| `LagSpikeEvent` | A lag spike was found | `getPeakMs()`, `getCause()`, `getTps()` |
+| `MemoryPressureEvent` | Memory is running low | `getMemoryPercent()`, `getUsedMb()`, `getMaxMb()`, `getLevel()` |
+| `AnomalyDetectedEvent` | Something unusual was found | `getAnomalyType()`, `getDescription()`, `getSeverity()` |
+
+`XreatOptimizerAPI.getAPIVersion()` returns the version of the API.
+
+<Note>
+`registerStrategy` and `registerMetricsCollector` also exist, but version 2.0.1 only stores what you register and never runs it.
+</Note>

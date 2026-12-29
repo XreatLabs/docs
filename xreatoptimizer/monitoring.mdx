@@ -1,0 +1,71 @@
+---
+title: "Monitoring"
+description: "Web dashboard, Prometheus and Discord alerts"
+icon: "chart-line"
+---
+
+Everything on this page is off by default. The dashboard and Prometheus need a server restart after a change.
+
+## Web dashboard
+
+```yaml
+web_dashboard:
+  enabled: true
+  port: 8080
+  bind_address: "127.0.0.1"
+  auth_token: "a-long-random-text"
+```
+
+Open `http://127.0.0.1:8080/` on the server machine. The page asks for the token once and remembers it for 7 days.
+
+`bind_address: "0.0.0.0"` makes it reachable from other machines.
+
+<Warning>
+Set `auth_token` first. The connection is not encrypted, so put a reverse proxy with HTTPS in front of it on the internet.
+</Warning>
+
+Scripts can read the same data:
+
+```bash
+curl -H "Authorization: Bearer YOUR_TOKEN" http://127.0.0.1:8080/api/stats
+```
+
+| Path | Returns |
+| --- | --- |
+| `/api/stats` | Current values |
+| `/api/history?range=recent` | Past values. Also `hourly` and `daily` |
+| `/api/config` | Configuration |
+| `/api/system` | System information |
+| `/api/logs` | Recent log lines |
+
+## Prometheus
+
+```yaml
+metrics:
+  prometheus:
+    enabled: true
+    port: 9090
+    bind_address: "127.0.0.1"
+```
+
+The values are at `/metrics`. There is no login, so keep the port behind a firewall. If Prometheus runs on the same machine, choose another port, because it uses 9090 itself.
+
+## Discord alerts
+
+```yaml
+notifications:
+  enabled: true
+  discord_webhook: "https://discord.com/api/webhooks/..."
+  notify_on_lag_spike: true
+  notify_on_memory_pressure: true
+  notify_on_low_tps: true
+  lag_spike_threshold_ms: 100.0
+  memory_threshold_percent: 80.0
+  tps_threshold: 15.0
+```
+
+`daily_report` and `weekly_report` in the same section send summaries. Anyone who has the webhook URL can post to your channel, so keep the config file private.
+
+## Java Flight Recorder
+
+`jfr.enabled: true` records detailed data for lag spikes in `plugins/XreatOptimizer/jfr-recordings/`. It needs disk space and a restart.

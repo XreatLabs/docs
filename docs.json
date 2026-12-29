@@ -46,6 +46,7 @@
           {
             "group": "Installation",
             "pages": [
+              "nexauth/installation/overview",
               "nexauth/installation/velocity",
               "nexauth/installation/paper",
               "nexauth/installation/database",
@@ -128,7 +129,8 @@
           {
             "group": "Configuration",
             "pages": [
-              "xdiscord/configuration"
+              "xdiscord/configuration",
+              "xdiscord/messages"
             ]
           },
           {
@@ -138,10 +140,17 @@
               "xdiscord/features/verification",
               "xdiscord/features/tickets",
               "xdiscord/features/moderation",
+              "xdiscord/features/role-menus",
+              "xdiscord/features/announcements",
+              "xdiscord/features/booster-perks",
               "xdiscord/features/server-status",
               "xdiscord/features/stats",
               "xdiscord/features/economy",
               "xdiscord/features/community",
+              "xdiscord/features/admin-alerts",
+              "xdiscord/features/bot-console",
+              "xdiscord/features/server-control",
+              "xdiscord/features/server-logging",
               "xdiscord/features/modules"
             ]
           },
@@ -152,6 +161,12 @@
               "xdiscord/commands/admin",
               "xdiscord/commands/discord",
               "xdiscord/commands/permissions"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "xdiscord/troubleshooting"
             ]
           },
           {
@@ -171,6 +186,69 @@
               "xdiscord/api/database",
               "xdiscord/api/events",
               "xdiscord/api/placeholders"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "More Plugins",
+        "groups": [
+          {
+            "group": "EnderVaults",
+            "pages": [
+              "endervault/index",
+              "endervault/installation",
+              "endervault/configuration",
+              "endervault/commands",
+              "endervault/mysql"
+            ]
+          },
+          {
+            "group": "XreatOptimizer",
+            "pages": [
+              "xreatoptimizer/index",
+              "xreatoptimizer/installation",
+              "xreatoptimizer/configuration",
+              "xreatoptimizer/commands",
+              "xreatoptimizer/safety",
+              "xreatoptimizer/monitoring",
+              "xreatoptimizer/developers"
+            ]
+          },
+          {
+            "group": "RevPrac",
+            "pages": [
+              "revprac/index",
+              "revprac/installation",
+              "revprac/arenas-and-kits",
+              "revprac/configuration",
+              "revprac/commands",
+              "revprac/developers"
+            ]
+          },
+          {
+            "group": "NexLimbo",
+            "pages": [
+              "nexlimbo/index",
+              "nexlimbo/installation",
+              "nexlimbo/configuration",
+              "nexlimbo/commands",
+              "nexlimbo/developers"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Helium",
+        "groups": [
+          {
+            "group": "Helium",
+            "pages": [
+              "helium/index",
+              "helium/installation",
+              "helium/configuration",
+              "helium/economy",
+              "helium/api"
             ]
           }
         ]

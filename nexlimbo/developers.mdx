@@ -1,0 +1,52 @@
+---
+title: "Developers"
+description: "Build NexLimbo or start a limbo from your code"
+icon: "code"
+---
+
+## Start a limbo
+
+```java
+ClassLoader loader = getClass().getClassLoader();
+LimboConfig config = new YamlLimboConfig(Paths.get("./limbo"), loader).load();
+
+LimboServer server = new LimboServer(config, new ConsoleCommandHandler(), loader);
+server.start();
+
+int players = server.getConnections().getCount();
+
+server.stop();
+```
+
+`YamlLimboConfig` reads `settings.yml` from the folder and creates it if it is missing. Implement `LimboConfig` yourself if you do not want a file.
+
+NexLimbo is not published to a Maven repository. Use the `api` jar from the [releases page](https://github.com/XreatLabs/NexLimbo/releases) as a local file dependency:
+
+```kotlin
+dependencies {
+    implementation(files("libs/api-1.0.0.jar"))
+}
+```
+
+## Build
+
+Use JDK 17 or 21. The included Gradle version does not run on JDK 25.
+
+```bash
+git clone https://github.com/XreatLabs/NexLimbo.git
+cd NexLimbo
+sed -i "s/':NexLimbo:api'/':api'/" bungee/build.gradle velocity/build.gradle
+./gradlew shadowJar
+```
+
+The `sed` line corrects a project path. Without it the build stops with `Project with path ':NexLimbo:api' could not be found`.
+
+The jars are in `api/build/libs/`, `bungee/build/libs/` and `velocity/build/libs/`. Use the files ending in `-all.jar`, which include all libraries.
+
+| Module | Contents |
+| --- | --- |
+| `api` | The limbo server, also runs standalone |
+| `bungee` | BungeeCord plugin |
+| `velocity` | Velocity plugin |
+
+NexLimbo is licensed under GPL-3.0. Programs that include it must follow that license.

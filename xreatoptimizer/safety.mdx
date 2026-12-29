@@ -1,0 +1,57 @@
+---
+title: "Safety guide"
+description: "What XreatOptimizer changes and what players notice"
+icon: "shield"
+---
+
+## With default settings
+
+| What | When | What players notice |
+| --- | --- | --- |
+| Lower simulation distance | Tick time above 40 ms | Mobs, crops and redstone far from players pause |
+| Lower view distance | Tick time above 47 ms, or above 40 ms if the world is set higher than 10 | Less terrain in the distance |
+| Fewer natural spawns | Tick time above 47 ms | Mob farms based on natural spawns slow down |
+| Low-power mode | Nobody online for 30 seconds | Nothing. It ends when someone joins |
+
+Mobs, dropped items, chunks and player data are not deleted. Spawners, breeding, animals and villagers are not limited. Everything returns to your settings when the load drops or the plugin stops.
+
+Worlds with `minigame` or `event` in their name keep their distances. Add others to `dynamic_view_distance.excluded_worlds`.
+
+## Optional features
+
+All of these are off by default.
+
+<AccordionGroup>
+  <Accordion title="Chunk limits (chunk_limits)">
+    Refuses new mobs and vehicles in a full chunk. Existing ones stay. Mobs from plugins and commands, and golems built by players, are never refused.
+
+    Dropped items above the limit are **deleted**, oldest first, after nearby players were warned. Check large farms with `/xreatopt lag` first.
+  </Accordion>
+  <Accordion title="Pause distant mobs (advanced_entity_optimizer.ai_throttling)">
+    Mobs far from every player stop thinking under AGGRESSIVE and EMERGENCY. They still fall, float and take damage. They wake up when the load drops or a player comes near.
+
+    Never paused: named, tamed, leashed, riding and fighting mobs, bosses, wardens, elder guardians, villagers, golems, bees and sheep. Farms that need distant mobs to walk slow down.
+  </Accordion>
+  <Accordion title="Merge items (advanced_entity_optimizer.stack_fusion)">
+    Merges equal dropped items lying next to each other. Items near players, named items and items with a pickup delay are left alone.
+  </Accordion>
+  <Accordion title="Slow down flight (travel_speed_limit)">
+    Slows elytra and riptide flight above a set tick time. Flight is never stopped.
+  </Accordion>
+  <Accordion title="Limit entities per world (entity_limiter)">
+    Stops natural spawns when a world holds too many entities. Limits per world are in `worlds.yml`.
+  </Accordion>
+  <Accordion title="Load chunks ahead (predictive_loading)">
+    Loads existing chunks in front of fast players.
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+`item_removal`, `auto_clear` and `empty_server.remove_items` **delete** old dropped items, excess arrows, or all dropped items while the server is empty.
+</Warning>
+
+## Turn it off
+
+- One feature: set `enabled: false` in its section, then run `/xreatopt reload`
+- All limits: set `general.initial_profile: LIGHT`, or choose LIGHT in `/xreatgui` until the next restart
+- Completely: stop the server and remove the jar

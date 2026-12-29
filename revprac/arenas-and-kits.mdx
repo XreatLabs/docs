@@ -1,0 +1,77 @@
+---
+title: "Arenas and kits"
+description: "Create arenas, save kits and set their rules"
+icon: "map"
+---
+
+Arenas are stored in `arenas.yml` and kits in `kits.yml`, both in the plugin folder. After editing a file, run `/revprac reload registries`.
+
+IDs use lowercase letters, numbers, `_` and `-`. They start with a letter or number and have at most 63 characters.
+
+## Arenas
+
+`/revprac arena create <id> <radius>` creates an arena around you. The radius is 1 to 256 blocks. The arena reaches 8 blocks above and below you.
+
+### Spawn points
+
+The command puts **both** spawn points where you stand. Edit `arenas.yml` to move them apart:
+
+```yaml
+arenas:
+  - id: arena1
+    display-name: Arena 1
+    enabled: true
+    bounds:
+      world: minecraft:overworld
+      min-x: -30
+      min-y: 60
+      min-z: -30
+      max-x: 30
+      max-y: 76
+      max-z: 30
+    spawn-one:
+      world: minecraft:overworld
+      x: -20.5
+      y: 64.0
+      z: 0.5
+      yaw: -90.0
+      pitch: 0.0
+    spawn-two:
+      world: minecraft:overworld
+      x: 20.5
+      y: 64.0
+      z: 0.5
+      yaw: 90.0
+      pitch: 0.0
+```
+
+Keep both spawn points inside the bounds. Only one match at a time uses an arena, so create several.
+
+## Kits
+
+`/revprac kit save <id>` saves your inventory, armor, offhand and potion effects. Saving again with the same ID replaces the kit.
+
+The items in `kits.yml` are stored in encoded form. Change items in game and save the kit again. The rules can be edited by hand:
+
+```yaml
+rules:
+  allow-building: false
+  allow-hunger: false
+  allow-natural-regeneration: true
+  ranked: false
+```
+
+| Rule | New kits | Meaning |
+| --- | --- | --- |
+| `ranked` | `false` | The kit can be used in the ranked queue |
+| `allow-building` | `false` | Not enforced yet |
+| `allow-hunger` | `false` | Not enforced yet |
+| `allow-natural-regeneration` | `true` | Not enforced yet |
+
+<Warning>
+In the current version only `ranked` has an effect. The other three are saved but RevPrac does not act on them. Protect your arenas with a region plugin such as WorldGuard.
+</Warning>
+
+<Note>
+Saved kits are unranked. For `/queue join ranked <kit>`, set `ranked: true` in `kits.yml` and run `/revprac reload registries`.
+</Note>

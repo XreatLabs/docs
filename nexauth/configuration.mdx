@@ -1,180 +1,129 @@
 ---
-title: "Configuration Reference"
-description: "Complete reference for all NexAuth configuration options with explanations and best practices"
-icon: 'settings'
+title: "Configuration"
+description: "Every option of config.conf"
+icon: "settings"
 ---
 
-# Configuration Reference
+NexAuth reads `config.conf` and `messages.conf` from its folder: `plugins/nexauth/` on Velocity and `plugins/NexAuth/` on Paper. Both use the [HOCON](https://docs.spongepowered.org/stable/en/server/getting-started/configuration/hocon.html) format. Every option has a comment in the file.
 
-Complete guide to every NexAuth configuration setting in `config.conf`. NexAuth uses **HOCON format** (Human-Optimized Config Object Notation) for configuration.
+After a change, run `/nexauth reload`. It shows what changed. Restart after changing the database, limbo or lobby settings.
 
-<Callout type="info">
-  **Configuration Location:**
-  - **Velocity**: `plugins/nexauth/config.conf`
-  - **Paper/Purpur**: `plugins/NexAuth/config.conf`
-  
-  The file is automatically generated on first startup with default values.
-</Callout>
+## Servers and worlds
 
-## Quick Start
+| Key | Default | Description |
+| --- | --- | --- |
+| `limbo` | `[limbo0, limbo1]` | Where players wait until they log in. Servers on Velocity, worlds on Paper |
+| `lobby.root` | `[lobby0, lobby1]` | Where players go after login |
+| `lobby.<host>` | | Lobbies for a forced host. Write `§` instead of dots: `"play§example§com"` |
+| `remember-last-server` | `false` | Send players back to their last server or world. Not recommended for large networks |
+| `ping-servers` | `false` | Velocity: ping servers to see if they are online and how full they are |
+| `ignore-max-players-from-backend-ping` | `false` | Do not skip servers that report being full |
+| `fallback` | `false` | Velocity: move players to a lobby when their server stops, instead of kicking them |
+| `limbo-port-range` | `30000-40000` | Velocity: ports for the built-in limbo |
 
-<Steps>
-<Step title="Generate Config">
-Start your server once to generate the default `config.conf` file.
-</Step>
-<Step title="Edit Configuration">
-Edit `config.conf` with your preferred settings.
-</Step>
-<Step title="Restart">
-Restart the server to apply your changes.
-</Step>
-</Steps>
+On Paper, put all worlds under `root`.
 
----
+## Accounts
 
-## Configuration Categories
+| Key | Default | Description |
+| --- | --- | --- |
+| `auto-register` | `false` | Register premium names automatically. Players without a premium account can then no longer use those names |
+| `new-uuid-creator` | `CRACKED` | UUID for new players: `CRACKED` (same as offline mode), `RANDOM`, or `MOJANG` |
+| `profile-conflict-resolution-strategy` | `BLOCK` | What to do when two accounts claim one name, see [Premium login](/nexauth/features/premium#name-conflicts) |
+| `minimum-username-length` | `-1` | For new players. `0` or lower turns it off |
+| `ip-limit` | `-1` | Accounts per IP address. Not recommended, because many households and mobile networks share one address |
 
-<AccordionGroup>
-<Accordion title="Database Configuration">
+## Login
 
-### Database Type
+| Key | Default | Description |
+| --- | --- | --- |
+| `allowed-commands-while-unauthorized` | login, register, 2FA and password reset commands | Commands that work before login |
+| `minimum-password-length` | `-1` | Negative turns it off |
+| `default-crypto-provider` | `BCrypt-2A` | `BCrypt-2A` or `Argon-2ID`. `SHA-256` and `SHA-512` are only for compatibility |
+| `max-login-attempts` | `-1` | Kick after this many wrong passwords. `-1` turns it off |
+| `milliseconds-to-refresh-login-attempts` | `10000` | When wrong attempts are forgotten |
+| `seconds-to-authorize` | `-1` | Time to log in or register. Negative turns the limit off |
+| `session-timeout` | `0` | [Session](/nexauth/features/sessions) length in seconds. `0` turns sessions off |
 
-```hocon
-database {
-    type=nexauth-sqlite
-    transient-retries=0
-    transient-retry-delay-ms=250
-}
-```
+## Protection
 
-<Callout type="tip">
-  **Database Recommendations:**
-  - **Small servers (< 100 players)**: SQLite (default)
-  - **Medium servers (100-500 players)**: MySQL/MariaDB
-  - **Large networks (500+ players)**: PostgreSQL
-</Callout>
+| Key | Default | Description |
+| --- | --- | --- |
+| `security.login.backoff.enabled` | `false` | Longer waits after each wrong password |
+| `security.login.backoff.initial-ms`, `max-ms`, `multiplier` | `1000`, `30000`, `2` | First wait, longest wait, growth |
+| `security.login.lockout.enabled` | `false` | Lock logins after repeated failures |
+| `security.login.lockout.threshold`, `duration-ms` | `10`, `300000` | Failures before the lock, and its length |
+| `security.totp.attempt-limit-enabled` | `false` | Limit wrong codes while setting up 2FA |
+| `security.totp.max-attempts`, `attempt-window-ms` | `5`, `300000` | Wrong codes allowed in the time window |
 
-</Accordion>
+## Display
 
-<Accordion title="Authentication Settings">
+| Key | Default | Description |
+| --- | --- | --- |
+| `use-titles` | `true` | Show titles before login |
+| `use-action-bar` | `false` | Use the action bar before login |
+| `milliseconds-to-refresh-notification` | `10000` | How often the reminder appears. Negative turns it off |
+| `hide-player-inventory` | `true` | Paper: hide the inventory until login |
 
-```hocon
-max-login-attempts=-1
-milliseconds-to-refresh-login-attempts=10000
-seconds-to-authorize=-1
-```
+## Two-factor authentication
 
-</Accordion>
+| Key | Default | Description |
+| --- | --- | --- |
+| `totp.enabled` | `true` | Allow 2FA. It also needs [Protocolize on Velocity](/nexauth/features/totp) |
+| `totp.label` | `NexAuth Network` | Name in the authenticator app |
+| `totp.delay` | `1000` | Milliseconds before the map with the QR code appears |
 
-<Accordion title="Security & Cryptography">
+## Email
 
-```hocon
-default-crypto-provider=BCrypt-2A
-profile-conflict-resolution-strategy=BLOCK
-new-uuid-creator=CRACKED
-ip-limit=-1
-```
-
-</Accordion>
-
-<Accordion title="Session Management">
-
-```hocon
-session-timeout=0
-remember-last-server=false
-```
-
-</Accordion>
-
-<Accordion title="Premium Authentication">
-
-```hocon
-auto-register=false
-profile-conflict-resolution-strategy=BLOCK
-```
-
-</Accordion>
-
-<Accordion title="TOTP Two-Factor Authentication">
-
-```hocon
-totp {
-    enabled=true
-    label="NexAuth Network"
-    delay=1000
-}
-```
-
-</Accordion>
-
-<Accordion title="Platform-Specific Settings">
-
-<Tabs>
-<Tab label="Velocity">
-
-```hocon
-limbo-port-range="30000-40000"
-ping-servers=false
-fallback=false
-```
-
-</Tab>
-
-<Tab label="Paper/Purpur">
-
-```hocon
-allow-proxy-connections=true
-hide-player-inventory=true
-```
-
-</Tab>
-</Tabs>
-
-</Accordion>
-
-<Accordion title="User Interface">
-
-```hocon
-use-titles=true
-use-action-bar=false
-milliseconds-to-refresh-notification=10000
-```
-
-</Accordion>
-
-<Accordion title="Email Configuration">
+Turning this on adds the commands for setting an address and resetting a password.
 
 ```hocon
 mail {
-    enabled=false
-    host="smtp.gmail.com"
+    enabled=true
+    host="smtp.example.com"
     port=587
+    username="user"
+    password="app-password"
+    sender="My Network"
+    email="noreply@example.com"
 }
 ```
 
-</Accordion>
+Test it with `/nexauth email test <address>`.
 
-<Accordion title="System & Debug">
+## Database
 
-```hocon
-debug=false
-failure-policy {
-    mode=HARD_FAIL
-}
-revision=8
-```
+| Key | Default | Description |
+| --- | --- | --- |
+| `database.type` | `nexauth-sqlite` | `nexauth-sqlite`, `nexauth-mysql` or `nexauth-postgresql` |
+| `database.properties.*` | | Connection settings, see [Database](/nexauth/installation/database) |
+| `database.transient-retries` | `0` | Retries when the connection fails briefly |
+| `database.transient-retry-delay-ms` | `250` | Time between retries |
+| `migration.*` | | Import from another plugin |
+| `failure-policy.mode` | `HARD_FAIL` | What happens when the database fails, see below |
 
-</Accordion>
-</AccordionGroup>
+| Failure policy | Effect |
+| --- | --- |
+| `HARD_FAIL` | Stops the proxy or server, so that nobody plays unprotected |
+| `RETRY_THEN_DISABLE`, `DEGRADE` | Keeps the proxy or server running and disables the affected part |
 
----
+<Warning>
+Keep `HARD_FAIL` unless you have another way to protect accounts.
+</Warning>
 
-## Next Steps
+## Other
 
-<Card title="Premium Authentication" icon="crown" href="/nexauth/features/premium">
-Configure premium account auto-login and profile conflict resolution.
-</Card>
+| Key | Default | Description |
+| --- | --- | --- |
+| `allow-proxy-connections` | `true` | Paper: accept premium players whose IP address differs from the one Mojang saw. Keep it on behind a reverse proxy |
+| `debug` | `false` | Debug messages in the console |
+| `strict-main-thread-io-check` | `false` | For developers |
+| `revision` | `8` | Version of the file. Do not change it |
 
-<Card title="Security Features" icon="shield" href="/nexauth/features/security">
-Learn about brute force protection, password hashing, and security best practices.
-</Card>
+## Forbidden passwords
+
+`forbidden-passwords.txt` contains one password per line. Players cannot use them, in any capitalization. NexAuth downloads a list when it first starts.
+
+## Messages
+
+All texts are in `messages.conf`. They support `&` color codes and the placeholders named in the comments.

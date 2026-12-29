@@ -1,108 +1,60 @@
 ---
-title: "Security Features"
-description: "Comprehensive security features to protect player accounts and your server"
-icon: 'shield'
+title: "Security"
+description: "Recommended settings and how passwords are stored"
+icon: "lock"
 ---
 
-# Security Features
+## Recommended settings
 
-NexAuth implements enterprise-grade security measures to protect player accounts and server integrity.
-
-## Core Security Features
-
-<Features>
-  <Feature 
-    icon="lock"
-    title="Secure Password Hashing"
-    description="bcrypt with adaptive work factor for password storage."
-  />
-  <Feature 
-    icon="shield"
-    title="Brute Force Protection"
-    description="Rate limiting and account lockout after failed attempts."
-  />
-  <Feature 
-    icon="database"
-    title="SQL Injection Prevention"
-    description="Parameterized queries and input validation."
-  />
-  <Feature 
-    icon="eye-off"
-    title="Data Encryption"
-    description="AES-256 encryption for sensitive data at rest."
-  />
-</Features>
-
-## Brute Force Protection
+These options are off by default:
 
 ```hocon
+minimum-password-length=8
+max-login-attempts=5
+seconds-to-authorize=120
+
 security {
     login {
         backoff {
-            # Whether to apply exponential login backoff after wrong password attempts.
-            enabled=false
-            # Initial login backoff in milliseconds.
+            enabled=true
             initial-ms=1000
-            # Maximum login backoff in milliseconds.
             max-ms=30000
-            # Multiplier used by login backoff.
             multiplier=2
         }
         lockout {
-            # Whether to lock login attempts after repeated failures.
-            enabled=false
-            # Wrong login attempts threshold before lockout is applied.
+            enabled=true
             threshold=10
-            # Lockout duration in milliseconds after reaching threshold.
             duration-ms=300000
         }
     }
 }
 ```
 
-## Password Requirements
+- **Backoff** makes players wait after a wrong password, longer each time.
+- **Lockout** blocks logins for a while after many wrong passwords.
+- **`max-login-attempts`** kicks the player.
 
-```hocon
-# The minimum length of a password. Set to negative to disable.
-minimum-password-length=-1
-```
+## Network
 
-## Rate Limiting
+- Close the ports of the backend servers. See [Velocity](/nexauth/installation/velocity#protect-the-backend-servers).
+- Use modern forwarding and keep `forwarding.secret` private.
+- Keep `failure-policy.mode="HARD_FAIL"`. NexAuth then stops the server instead of leaving it open when the database fails.
 
-```hocon
-# Sets the maximum amount of accounts that can be registered from the same IP address.
-# Set to zero or less to disable.
-# !!THIS IS NOT RECOMMENDED!! Due to the lack of IPv4 addresses, sometimes even entire villages share the same IP address.
-ip-limit=-1
-```
+## Password storage
 
-## Data Encryption
+| Provider | Use |
+| --- | --- |
+| `BCrypt-2A` | Default and recommended |
+| `Argon-2ID` | Strong, but uses more CPU and memory |
+| `SHA-256`, `SHA-512` | Only for accounts from old plugins |
 
-- **Password hashing** - bcrypt with salt
-- **Session data** - Encrypted storage
-- **Sensitive fields** - AES-256 encryption
-- **Database connections** - SSL/TLS support
+Changing `default-crypto-provider` affects new passwords. Existing ones stay valid.
 
-## Monitoring & Logging
+## Email addresses and IP addresses
 
-```hocon
-# Should we enable debug mode? This will print out debug messages to the console.
-debug=true
-```
+NexAuth stores the last IP address and, if you use email, the address of each player. Mention this in the privacy policy of your server if the law requires one.
 
-## Best Practices
+## Staff accounts
 
-<Checklist>
-- ✅ Use strong database passwords
-- ✅ Enable SSL for database connections
-- ✅ Regular security updates
-- ✅ Monitor authentication logs
-- ✅ Implement rate limiting
-- ✅ Enable brute force protection
-</Checklist>
-
-## Next Steps
-
-<Card title="API Reference" icon="book" href="/nexauth/api/overview">
-Explore the security API for custom integrations.
-</Card>
+- Ask staff to use [premium login](/nexauth/features/premium) or [2FA](/nexauth/features/totp).
+- Give the [staff permissions](/nexauth/commands/permissions) only to people who need them. `/nexauth user pass-change` and `/nexauth user login` give access to every account.

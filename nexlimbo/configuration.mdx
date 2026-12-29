@@ -1,0 +1,224 @@
+---
+title: "Configuration"
+description: "Options of settings.yml"
+icon: "settings"
+---
+
+Every limbo has its own `settings.yml`. Restart the limbo or the proxy after a change.
+
+Texts are JSON text components. You can use `&` color codes inside them, for example `{"text": "&eWelcome!"}`.
+
+## Main options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `bind.ip`, `bind.port` | `localhost`, `65535` | Address of the limbo. An empty IP listens on all addresses |
+| `maxPlayers` | `100` | Player limit, `-1` for none |
+| `ping.description`, `ping.version` | NanoLimbo | Text in the server list |
+| `ping.protocol` | `-1` | Protocol number in the server list. `-1` answers with the client's own version |
+| `dimension` | `THE_END` | `OVERWORLD`, `NETHER` or `THE_END` |
+| `gameMode` | `3` | `0` survival, `1` creative, `2` adventure, `3` spectator |
+| `secureProfile` | `false` | Hides the chat warning on 1.20.5 and newer |
+| `readTimeout` | `30000` | Milliseconds without an answer before a player is disconnected |
+| `debugLevel` | `2` | `0` errors, `1` warnings, `2` info, `3` debug |
+
+## What players see
+
+Each of these has an `enable` switch.
+
+| Section | Default | Clients |
+| --- | --- | --- |
+| `joinMessage` | on | all |
+| `bossBar` | on | 1.9 and newer |
+| `title` | on | 1.8 and newer |
+| `brandName` (F3 screen) | on | 1.13 and newer |
+| `playerList` | off | all |
+| `headerAndFooter` | off | 1.8 and newer |
+
+## Forwarding
+
+`infoForwarding` must match your proxy. Otherwise players get a wrong UUID or cannot join.
+
+<CodeGroup>
+```yaml Velocity (modern)
+infoForwarding:
+  type: MODERN
+  secret: 'contents of forwarding.secret'
+```
+
+```yaml BungeeCord or Velocity (legacy)
+infoForwarding:
+  type: LEGACY
+```
+
+```yaml BungeeGuard
+infoForwarding:
+  type: BUNGEE_GUARD
+  tokens:
+    - 'your token'
+```
+
+```yaml No proxy
+infoForwarding:
+  type: NONE
+```
+</CodeGroup>
+
+## Traffic limits
+
+`traffic` disconnects clients that send too much data. `maxPacketSize` is in bytes, `maxPacketRate` is packets per second, measured over `interval` seconds. `-1` turns a limit off.
+
+## Proxy plugin
+
+`config.yml` in the plugin folder lists the limbos and the messages of the proxy commands.
+
+| Option | Meaning |
+| --- | --- |
+| `limbos.<name>.settingsFolder` | Folder with this limbo's `settings.yml` |
+| `limbos.<name>.motd` | BungeeCord only: server description |
+| `limbos.<name>.restricted` | BungeeCord only: players need `bungeecord.server.<name>` to join |
+| `messages.deserializer` | Velocity only: message format. `LEGACY_AMPERSAND` (default), `LEGACY_SECTION`, `MINIMESSAGE`, `PLAIN`, `GSON` or `GSON_LEGACY` |
+
+## Default file
+
+<Accordion title="settings.yml">
+```yaml
+#
+# NanoLimbo configuration
+#
+
+# Server's host address and port. Set ip empty to use public address
+bind:
+  ip: 'localhost'
+  port: 65535
+
+# Max number of players can join to server
+# Set -1 to make it infinite
+maxPlayers: 100
+
+# Server's data in servers list
+ping:
+  description: '{"text": "&9NanoLimbo"}'
+  version: 'NanoLimbo'
+  # Return static protocol version number in ping result
+  # By default, its -1 to return the client version if it supported
+  # https://wiki.vg/Protocol_version_numbers
+  protocol: -1
+
+# Available dimensions: OVERWORLD, NETHER, THE_END
+dimension: THE_END
+
+# Whether to display the player in the player list
+# For 1.16.5 clients, the player list will be sent even if disabled, to avoid crash
+playerList:
+  enable: false
+  username: 'NanoLimbo'
+
+# Whether to display header and footer in player list
+# For 1.8+ clients
+headerAndFooter:
+  enable: false
+  header: '{"text": "&eWelcome!"}'
+  footer: '{"text": "&9NanoLimbo"}'
+
+# Setup player's game mode
+# 0 - Survival
+# 1 - Creative (hide HP and food bar)
+# 2 - Adventure
+# 3 - Spectator (hide all UI bars)
+# Spectator works on 1.8+ clients
+gameMode: 3
+
+# Remove secure-chat toast
+# For 1.20.5+ clients
+secureProfile: false
+
+# Server name which is shown under F3
+# For 1.13+ clients
+brandName:
+  enable: true
+  content: 'NanoLimbo'
+
+# Message sends when player joins to the server
+joinMessage:
+  enable: true
+  text: '{"text": "&eWelcome to the Limbo!"}'
+
+# BossBar displays when player joins to the server
+# For 1.9+ clients
+bossBar:
+  enable: true
+  text: '{"text": "Welcome to the Limbo!"}'
+  health: 1.0
+  # Available colors: PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+  color: PINK
+  # Available divisions: SOLID, DASHES_6, DASHES_10, DASHES_12, DASHES_20
+  division: SOLID
+
+# Display title and subtitle
+# For 1.8+ clients
+title:
+  enable: true
+  # Set title text value empty, if you need only subtitle
+  title: '{"text": "&9&lWelcome!"}'
+  # Set subtitle text value empty, if you need only title
+  subtitle: '{"text": "&6NanoLimbo"}'
+  # Fade in time in ticks (1 sec = 20 ticks)
+  fadeIn: 10
+  # Stay time in ticks
+  stay: 100
+  # Fade out time in ticks
+  fadeOut: 10
+
+# Player info forwarding support.
+# Available types:
+#  - NONE
+#  - LEGACY
+#  - MODERN
+#  - BUNGEE_GUARD
+# Don't use secret if you do not use MODERN type
+infoForwarding:
+  type: NONE
+  secret: '<YOUR_SECRET_HERE>'
+  tokens:
+    - '<BUNGEE_GUARD_TOKEN>'
+
+# Read timeout for connections in milliseconds
+readTimeout: 30000
+
+# Define log level. For production, I'd recommend to use level 2
+# Log levels:
+# 0 - Display only errors
+# 1 - Display errors, warnings
+# 2 - Display errors, warnings, info
+# 3 - Display errors, warnings, info, debug
+debugLevel: 2
+
+# Warning! Do not touch params of this block if you are not completely sure what is this!
+netty:
+  # Use a Linux native transport type, if it possible
+  useEpoll: true
+  # EventLoopGroup threads count
+  threads:
+    bossGroup: 1
+    workerGroup: 4
+
+# Options to check incoming traffic and kick potentially malicious connections.
+# Take into account that player can send many small packets, for example, just moving mouse.
+traffic:
+  # If true, then additional handler will be added to the channel pipeline
+  enable: true
+  # Max packet size in bytes
+  # Unlimited if -1
+  maxPacketSize: 8192
+  # The interval to measure packets over
+  # Lowering this value will limit peak packets from players which would target people with bad connections
+  # Raising this value will allow higher peak packet rates, which will help with people who have poor connections
+  # Ignored if -1.0
+  interval: 7.0
+  # The maximum packets per second for players
+  # It is measured over the configured interval
+  # Ignored if -1.0
+  maxPacketRate: 500.0
+```
+</Accordion>

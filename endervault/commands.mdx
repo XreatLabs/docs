@@ -1,0 +1,62 @@
+---
+title: "Commands and permissions"
+description: "All commands, permissions and placeholders of EnderVaults"
+icon: "terminal"
+---
+
+## Players
+
+| Command | Description | Permission |
+| --- | --- | --- |
+| `/ec` | Open your ender chest | `endervaults.use` |
+| `/ec <number>` | Open a vault | `endervaults.open.<number>` |
+| `/ec list` | Show all vaults | `endervaults.use` |
+| `/ec buy <number>` | Buy a vault | `endervaults.buy` |
+
+`/echest`, `/enderchest` and `/ev` do the same as `/ec`.
+
+## Staff
+
+These commands need `endervaults.admin`.
+
+| Command | Description |
+| --- | --- |
+| `/aec <player> [number]` | Open another player's vault |
+| `/ec admin give <player> <number>` | Unlock all vaults up to this number |
+| `/ec admin reset <player>` | Lock all vaults except vault 1. Items are kept |
+| `/ec admin clear <player> <number> confirm` | Delete the items in a vault |
+| `/ec admin coins <give\|take\|set> <player> <amount>` | Change built-in coins |
+| `/ec admin info <player>` | Show a player's vaults |
+| `/ec admin import` | Copy local vault files into MySQL |
+| `/ec admin reload` | Reload the configuration |
+
+<Warning>
+`/ec admin clear` deletes items for good.
+</Warning>
+
+## Other permissions
+
+| Permission | Default | Description |
+| --- | --- | --- |
+| `endervaults.interact` | everyone | Open with an ender chest in hand |
+| `endervaults.vaults.<number>` | nobody | Own this many vaults for free |
+| `endervaults.rows.<1-6>` | nobody | Vaults with this many rows |
+
+For example, a rank with 5 vaults of 4 rows each:
+
+```
+/lp group vip permission set endervaults.vaults.5 true
+/lp group vip permission set endervaults.rows.4 true
+```
+
+`endervaults.rows` only makes vaults larger. Lower `vault-rows` in the config first, because the default is already 6.
+
+## Placeholders
+
+These need [PlaceholderAPI](https://placeholderapi.com).
+
+| Placeholder | Value |
+| --- | --- |
+| `%endervaults_unlocked%` | Vaults the player owns |
+| `%endervaults_max_vaults%` | Highest number of vaults on the server |
+| `%endervaults_coins%` | The player's coins |

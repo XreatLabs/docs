@@ -1,0 +1,50 @@
+---
+title: "Commands"
+description: "Commands, permissions and placeholders of XreatOptimizer"
+icon: "terminal"
+---
+
+| Command | Description |
+| --- | --- |
+| `/xreatopt stats` | Load, profile and current limits |
+| `/xreatopt report` | Short summary |
+| `/xreatopt lag` | Busiest chunks, click to teleport |
+| `/xreatopt pregen <world> <radius> <speed>` | Generate chunks. Radius in chunks, speed in chunks per second |
+| `/xreatopt pregen stop` | Stop generating |
+| `/xreatopt boost` | Check the load now. Also clears arrows if `auto_clear` is on |
+| `/xreatopt purge` | Clear excess arrows if `auto_clear` is on |
+| `/xreatopt dashboard` | Status and address of the dashboard |
+| `/xreatopt reload` | Reload the configuration |
+| `/xreatgui` | Open the control panel |
+
+`/xreat` and `/xopt` do the same as `/xreatopt`, and `/xoptgui` the same as `/xreatgui`.
+
+## Permissions
+
+| Permission | Default | Allows |
+| --- | --- | --- |
+| `xreatopt.view` | operators | `/xreatopt stats` |
+| `xreatopt.admin` | operators | Everything else |
+
+## Placeholders
+
+These need [PlaceholderAPI](https://placeholderapi.com). Placeholders ending in `_color` add a color for good or bad values.
+
+| Placeholder | Value |
+| --- | --- |
+| `%xreatopt_tps%`, `%xreatopt_tps_color%` | TPS |
+| `%xreatopt_tps_5m%` | TPS over 5 minutes |
+| `%xreatopt_mspt%`, `%xreatopt_mspt_color%` | Milliseconds per tick |
+| `%xreatopt_profile%`, `%xreatopt_profile_color%` | Current profile |
+| `%xreatopt_status%`, `%xreatopt_status_icon%` | Overall status |
+| `%xreatopt_memory%`, `%xreatopt_memory_color%` | Memory use in percent |
+| `%xreatopt_memory_used%`, `%xreatopt_memory_free%`, `%xreatopt_memory_max%` | Memory in MB |
+| `%xreatopt_memory_bar%` | Memory use as a bar |
+| `%xreatopt_entities%`, `%xreatopt_entities_formatted%` | Loaded entities |
+| `%xreatopt_chunks%`, `%xreatopt_chunks_formatted%` | Loaded chunks |
+| `%xreatopt_players%` | Players online |
+| `%xreatopt_lag_spikes%`, `%xreatopt_in_lag_spike%` | Lag spikes so far, and whether there is one now |
+| `%xreatopt_lag_score%`, `%xreatopt_lag_score_color%` | Lag score |
+| `%xreatopt_predicted_tps%`, `%xreatopt_predicted_tps_color%` | Expected TPS |
+| `%xreatopt_prediction_confidence%` | How sure the forecast is |
+| `%xreatopt_anomaly_detected%` | Whether something unusual was found |

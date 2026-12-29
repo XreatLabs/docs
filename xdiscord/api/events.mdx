@@ -4,8 +4,6 @@ description: "XDiscordEventBus — reflection-based POJO events for verification
 icon: 'radio'
 ---
 
-# Event Bus
-
 XDiscordUltimate ships its own lightweight event bus: `com.xreatlabs.xdiscordultimate.events.XDiscordEventBus`. It is **not** the Bukkit event system — there are no `@EventHandler` annotations, no `Listener` interface, and events do not extend `Event`. Listeners are plain objects and events are plain POJOs.
 
 ## How Dispatch Works
@@ -67,7 +65,7 @@ public class MyPlugin extends JavaPlugin {
         XDiscordEventBus.unregister(listener);
     }
 
-    public static class VerificationListener {
+    public class VerificationListener {
 
         public void onVerified(PlayerVerifiedEvent event) {
             getLogger().info(event.getPlayerName()
@@ -75,7 +73,7 @@ public class MyPlugin extends JavaPlugin {
         }
 
         public void onUnlinked(PlayerUnlinkedEvent event) {
-            getLogger().info("Unlinked: " + event.getPlayerName());
+            getLogger().info("Unlinked: " + event.getPlayerUuid());
         }
     }
 }
@@ -97,6 +95,8 @@ public PlayerVerifiedEvent(UUID playerUuid,
 | `getDiscordId()` | `String` | Discord snowflake |
 | `getDiscordUsername()` | `String` | Discord display name |
 | `getTimestamp()` | `long` | Epoch ms when the event fired |
+
+`PlayerUnlinkedEvent` has `getPlayerUuid()`, `getDiscordId()` and `getTimestamp()`. It has no player name.
 
 ## Publishing Your Own Events
 
@@ -120,9 +120,9 @@ public class DonationReceivedEvent {
 XDiscordEventBus.publish(new DonationReceivedEvent(player.getUniqueId(), 5.00));
 ```
 
-<Callout type="warning">
+<Warning>
 Dispatch is **synchronous** and runs on whatever thread called `publish`. Keep handlers fast — no database queries, no blocking I/O, no HTTP. If a handler needs to do slow work, hand it off to your own async task inside the handler and return immediately.
-</Callout>
+</Warning>
 
 ## Next Steps
 

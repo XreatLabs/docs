@@ -1,0 +1,51 @@
+---
+title: "Role Menus"
+description: "Let members pick their own Discord roles"
+icon: "tags"
+---
+
+A role menu is a message with buttons or a dropdown. A click gives the member a role, and a second click takes it away.
+
+```yaml
+features:
+  role-menus:
+    enabled: true
+    panels:
+      colors:
+        channel: "roles"
+        title: "Choose your roles"
+        description: "Click a button to toggle a role on or off."
+        color: "#5865F2"
+        mode: "buttons"
+        only-one: false
+        linked-only: false
+        options:
+          red:
+            label: "Red"
+            emoji: "🔴"
+            style: "DANGER"
+            role: "Red"
+          blue:
+            label: "Blue"
+            emoji: "🔵"
+            style: "PRIMARY"
+            role: "Blue"
+```
+
+| Key | Description |
+| --- | --- |
+| `channel` | Channel for the menu |
+| `mode` | `buttons` or `dropdown` |
+| `only-one` | A new role replaces the one the member already has from this menu |
+| `linked-only` | Only members with a linked Minecraft account can use it |
+| `options.<id>.role` | Role ID (preferred) or name |
+| `options.<id>.style` | `PRIMARY`, `SECONDARY`, `SUCCESS` or `DANGER` |
+
+## Posting a menu
+
+1. Run `/xdiscord reload` after editing the config.
+2. In Discord, run `/rolemenu post colors`. This needs the Manage Roles permission.
+
+`/rolemenu list` shows the configured menus.
+
+The bot can only give roles below its own role. Move it up in **Server Settings > Roles** if a role is not given.

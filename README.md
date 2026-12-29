@@ -42,11 +42,17 @@ npx skills add https://docs.xreatlabs.space
 
 This installs our documentation skill for AI tools like Claude Code, Cursor, and Windsurf.
 
-## Featured Projects
+## Documented Projects
 
-- [XreatOptimizer](https://github.com/XreatLabs/Xreatoptimizer) - Advanced Minecraft performance plugin
-- [NexAuth](https://github.com/XreatLabs/NexAuth) - Multiplatform authentication plugin
-- [XDiscordUltimate](https://github.com/XreatLabs/XDiscordUltimate) - Discord integration for Minecraft
+| Project | Folder |
+| --- | --- |
+| [NexAuth](https://github.com/XreatLabs/NexAuth) - login and registration | `nexauth/` |
+| [XDiscordUltimate](https://github.com/XreatLabs/XDiscordUltimate) - Discord integration | `xdiscord/` |
+| [EnderVaults](https://github.com/XreatLabs/EnderVault) - extra ender chests | `endervault/` |
+| [XreatOptimizer](https://github.com/XreatLabs/Xreatoptimizer) - load-based performance control | `xreatoptimizer/` |
+| [RevPrac](https://github.com/XreatLabs/RevPrac) - PvP practice core | `revprac/` |
+| [NexLimbo](https://github.com/XreatLabs/NexLimbo) - limbo server | `nexlimbo/` |
+| [Helium](https://github.com/XreatLabs/Helium) - Pterodactyl client dashboard | `helium/` |
 
 ## Contributing
 

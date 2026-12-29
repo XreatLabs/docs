@@ -1,0 +1,108 @@
+---
+title: "Helium API"
+sidebarTitle: "API"
+description: "Control users, coins and servers from a bot or website"
+icon: "code"
+---
+
+Requests and answers are JSON. Use the address of your own dashboard. `:discordId` is a Discord user ID and `:id` a Pterodactyl server ID.
+
+## Authentication
+
+Admins create keys at `/api-keys`. Send the key with every request:
+
+```bash
+curl -H "Authorization: Bearer hlm_YOUR_KEY" https://dash.example.com/api/dashboard/stats
+```
+
+<Warning>
+In version 1.0.0 only keys with the permission `*` work. Other keys always get `403`. A `*` key can do everything, so keep it on your server and never put it in a website or app.
+</Warning>
+
+## Users
+
+| Request | Body | Does |
+| --- | --- | --- |
+| `GET /api/dashboard/users/:discordId` | | Show a user |
+| `POST /api/dashboard/users/:discordId/coins` | `coins`, `action` | Change coins. `action` is `add` or `subtract`; without it the value is set |
+| `POST /api/dashboard/users/:discordId/resources` | `ram`, `disk`, `cpu`, `servers` | Set the extra resources |
+| `POST /api/dashboard/users/:discordId/package` | `packageName` | Set the package |
+| `POST /api/dashboard/users/:discordId/purchase` | `type`, `amount` | Buy from the store with the user's coins |
+| `POST /api/dashboard/users/:discordId/reset` | `keepServers` | Reset coins, resources and package |
+
+```bash
+curl -X POST https://dash.example.com/api/dashboard/users/123456789012345678/coins \
+  -H "Authorization: Bearer hlm_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"coins": 50, "action": "add"}'
+```
+
+<Warning>
+`reset` also **deletes all servers** of the user, unless you send `"keepServers": true`.
+</Warning>
+
+## Servers
+
+| Request | Body | Does |
+| --- | --- | --- |
+| `GET /api/dashboard/servers` | | List servers. Add `?discordId=` for one user |
+| `GET /api/dashboard/servers/:id` | | Show a server |
+| `PATCH /api/dashboard/servers/:id` | `memory`, `disk`, `cpu`, `name` | Change limits or name |
+| `PATCH /api/dashboard/servers/:id/owner` | `newOwnerId` | Move a server to another user |
+| `POST /api/dashboard/servers/:id/power` | `action`, `pteroKey` | `start`, `stop`, `restart` or `kill` |
+| `POST /api/dashboard/servers/:id/backup` | `pteroKey` | Create a backup in Pterodactyl |
+| `DELETE /api/dashboard/servers/:id` | | Delete a server with its files |
+
+`power` and `backup` need a Pterodactyl **client** key (`ptlc_`). Set it as `pterodactyl.clientKey` in `settings.json` or send it as `pteroKey`.
+
+<Warning>
+Do not use `POST /api/dashboard/servers/:id/renew` to renew a server. In version 1.0.0 it **reinstalls** the server in Pterodactyl, which can delete its files, and does not change the expiry date. Renew servers at `/admin/servers` instead.
+</Warning>
+
+## Roles, codes and bans
+
+| Request | Body | Does |
+| --- | --- | --- |
+| `POST /api/dashboard/roles/sync` | `discordId`, `roles`, `action` | Give or take [role rewards](/helium/economy#discord-role-rewards) |
+| `GET /api/dashboard/roles/user/:discordId` | | Role rewards of a user |
+| `POST /api/dashboard/codes/check` | `discordId`, `code` | Check a code for a user |
+| `POST /api/dashboard/codes/redeem` | `discordId`, `code` | Redeem a code for a user |
+| `POST /api/dashboard/ban` | `discordId`, `reason`, `duration`, `cleanup` | Ban a user. `duration` is in seconds; without it the ban is permanent |
+| `POST /api/dashboard/unban` | `discordId`, `reason` | Remove a ban |
+| `GET /api/dashboard/ban/check/:discordId` | | Is the user banned? |
+| `GET /api/dashboard/bans/history/:discordId` | | Past bans |
+| `GET /api/dashboard/bans/list` | | All bans |
+
+<Warning>
+`ban` also **deletes the user's servers**, coins and resources, even for a short ban. Send `"cleanup": false` to keep them.
+</Warning>
+
+## Dashboard
+
+| Request | Returns |
+| --- | --- |
+| `GET /api/dashboard/stats` | Statistics |
+| `GET /api/dashboard/health` | Health checks |
+| `GET /api/dashboard/packages` | Packages |
+| `GET /api/dashboard/settings` | Public settings |
+
+## Errors
+
+| Status | Meaning |
+| --- | --- |
+| `400` | A value is missing or wrong |
+| `401` | No key, or an unknown key |
+| `403` | The key lacks the permission |
+| `404` | User or server not found. Users must have logged in once |
+| `501` | No Pterodactyl client key is set |
+
+## Older API
+
+`/api/v2` uses the text from `api.client.api.code` instead of a key: `Authorization: Bearer YOUR_CODE`.
+
+| Request | Body |
+| --- | --- |
+| `GET /api/v2/userinfo?id=` | |
+| `POST /api/v2/setcoins` | `id`, `coins` |
+| `POST /api/v2/setplan` | `id`, `package` |
+| `POST /api/v2/setresources` | `id`, `ram`, `disk`, `cpu`, `servers` |

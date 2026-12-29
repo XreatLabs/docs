@@ -1,142 +1,68 @@
 ---
 title: "Chat Bridge"
-description: "Two-way chat synchronization between Minecraft and Discord"
-icon: 'arrow-left-right'
+description: "Two-way chat relay between Minecraft and Discord"
+icon: "arrow-left-right"
 ---
 
-# Chat Bridge
-
-The Chat Bridge module synchronizes chat in both directions between your Minecraft server and a Discord channel. Messages sent in-game appear in Discord, and messages sent in Discord appear in-game — with player avatars, mention conversion, emoji translation, and typing indicators.
-
-## Overview
-
-Chat Bridge links a single Discord channel to your server chat. When a player speaks in Minecraft, the message is forwarded to Discord; when a Discord user speaks, the message is relayed back to the server. With webhook mode enabled, Discord messages render using each player's actual skin as the avatar.
-
-<Features>
-  <Feature
-    icon="arrow-left-right"
-    title="Two-Way Sync"
-    description="Minecraft-to-Discord and Discord-to-Minecraft relaying, each independently toggleable."
-  />
-  <Feature
-    icon="image"
-    title="Player Skin Avatars"
-    description="Webhook mode posts messages with each player's Minecraft skin as the Discord avatar."
-  />
-  <Feature
-    icon="at-sign"
-    title="Mention Conversion"
-    description="Convert @mentions and #channels between formats, with an optional in-game ping sound."
-  />
-  <Feature
-    icon="smile"
-    title="Emoji Translation"
-    description="Convert Discord shortcodes (:tada:) into in-game emoji and vice versa."
-  />
-  <Feature
-    icon="keyboard"
-    title="Typing Indicators"
-    description="Discord shows 'X is typing...' while a player is composing a message."
-  />
-  <Feature
-    icon="tag"
-    title="Prefix & Suffix Passthrough"
-    description="LuckPerms prefixes and suffixes appear on Discord, configurable via format strings."
-  />
-</Features>
+Two-way chat relay between Minecraft and Discord. Also posts player join, leave, and death embeds, plus server start/stop messages.
 
 ## Configuration
 
-All keys live under `features.chat-bridge` in `plugins/XDiscordUltimate/config.yml`.
+Keys under `features.chat-bridge`:
 
-```yaml
-features:
-  chat-bridge:
-    enabled: true
-    chat-channel-id: "123456789012345678"
-    chat-channel: "minecraft-chat"
-    minecraft-to-discord: true
-    discord-to-minecraft: true
-    filter-bot-messages: true
-    skin-provider: "crafthead"
-    auto-create-webhook: true
-    use-webhook: true
-    webhook-url: ""
-    minecraft-format: "**%player%**: %message%"
-    discord-format: "&7[&9Discord&7] &b%user%&7: &f%message%"
-    show-mentions: true
-    play-mention-sound: true
-    convert-emojis: true
-    strip-discord-formatting: true
-    show-player-prefix: true
-    show-player-suffix: true
-    discord-username-format: "%prefix%%player%"
-```
+| Key | Default | Description |
+| --- | --- | --- |
+| `enabled` | `true` | Enables the module. |
+| `chat-channel-id` | `""` | Discord channel ID. Takes priority over the name. |
+| `chat-channel` | `"minecraft-chat"` | Channel name used when no ID is configured. |
+| `minecraft-to-discord` | `true` | Send Minecraft chat to Discord. |
+| `discord-to-minecraft` | `true` | Show Discord messages in Minecraft chat. |
+| `filter-bot-messages` | `true` | Ignore other bot messages so relays do not loop. |
+| `relay-attachments` | `true` | Relay Discord attachments into Minecraft. |
+| `show-attachment-links` | `true` | Include attachment URLs in relayed messages. |
+| `skin-provider` | `"crafthead"` | Avatar provider used in player embeds. |
+| `auto-create-webhook` | `true` | Create a webhook automatically when needed. |
+| `use-webhook` | `false` | Route chat through a webhook instead of the bot. |
+| `webhook-url` | `""` | Webhook URL used when `use-webhook` is true. |
+| `minecraft-format` | `"**%player%**: %message%"` | Format for Minecraft messages posted to Discord. |
+| `discord-format` | `"&7[&9Discord&7] &b%user%&7: &f%message%"` | Format for Discord messages shown in Minecraft. |
+| `show-mentions` | `true` | Show Discord mentions in Minecraft chat. |
+| `play-mention-sound` | `true` | Play a sound when the player is mentioned. |
+| `convert-emojis` | `true` | Convert Discord emojis for Minecraft. |
+| `strip-discord-formatting` | `false` | Remove Discord markdown before relaying. |
+| `show-typing-indicator` | `true` | Show who is typing in Discord above the hotbar. |
+| `hover-details` | `true` | Show username, roles and Minecraft name when pointing at a Discord name. |
+| `allow-replies` | `true` | Click a Discord name, or use `/dreply`, to answer that message. |
+| `show-player-prefix` | `true` | Include the Minecraft prefix. |
+| `show-player-suffix` | `false` | Include the Minecraft suffix. |
+| `discord-username-format` | `"%prefix%%player%"` | Name format used in Discord. |
 
-## Webhook vs Bot Mode
+Fallback channel keys: `discord.channels.chat` is used when the feature channel is empty, and `discord.channels.events` is where join, leave, and death embeds are posted (it falls back to the chat channel).
 
-Chat Bridge can post Minecraft messages to Discord in two ways, controlled by `use-webhook`.
+Player event texts come from `messages.join-message`, `messages.leave-message`, and `messages.death-message`.
 
-<Columns cols={2}>
-<Card title="Webhook Mode (recommended)" icon="bot">
-Set `use-webhook: true`. Messages from Minecraft are posted through a Discord webhook, so each player appears as their own user with their Minecraft skin as the avatar. Enable `auto-create-webhook: true` and the plugin will create and manage the webhook for you, or supply a `webhook-url` manually.
-</Card>
+## Commands
 
-<Card title="Bot Mode" icon="message-square">
-Set `use-webhook: false`. All Minecraft messages are posted by the bot account under a single name, with the format defined by `minecraft-format`. Simpler, but no per-player avatars.
-</Card>
-</Columns>
+- `/dreply [#number] <message>` (alias `/discordreply`) - answers a Discord message. Without a number it answers the newest one. The answer also appears in Minecraft chat, so mutes and filters apply.
 
-<Callout type="tip">
-Use webhook mode (`use-webhook: true` + `auto-create-webhook: true`) for the best experience. Players' real Minecraft skins appear as their Discord avatars, and the bot manages the webhook lifecycle for you.
-</Callout>
+Chat and player events are relayed automatically.
 
-## Skin Providers
+## Permissions
 
-The `skin-provider` key controls where player avatars are fetched from for webhook mode.
+- `xdiscord.reply` (default true) - use `/dreply`.
 
-- **`crafthead`** (default, recommended) — Most reliable provider. Works correctly with offline-mode (cracked) server names, not just premium accounts. Use this unless you have a specific reason not to.
+## Notes
 
-## Mention, Emoji & Typing Behavior
+- Links from Discord can be clicked. Color codes typed by Discord users are shown as text.
+- The last 200 Discord messages can be answered, until the server restarts.
+- Join, leave, death and advancement messages are not sent for vanished players.
+- Webhook messages never ping `@everyone`, roles or users.
+- Prefer `chat-channel-id` over the channel name; names break when a channel is renamed.
+- Join, leave, and death embeds include the player avatar and use Discord shortcodes such as `:arrow_right:` in the default messages.
+- `use-webhook` requires a valid `webhook-url`; leave `auto-create-webhook` enabled to let the bot manage one.
+- Players do not need a command or prefix to chat; relayed Discord messages appear using `discord-format`.
 
-<AccordionGroup>
-<Accordion title="Mentions">
+## Related
 
-With `show-mentions: true`, the bridge translates mentions between formats. Discord `@role` and `@user` mentions are rendered as readable names in-game, and in-game mentions of Discord users are converted to proper Discord pings. Set `play-mention-sound: true` to play a sound in-game when a player is mentioned from Discord.
-
-</Accordion>
-<Accordion title="Emojis">
-
-With `convert-emojis: true`, Discord shortcodes (e.g. `:tada:`) are converted to their unicode equivalent in Minecraft, and emoji in game chat are converted back to shortcodes in Discord. `strip-discord-formatting` removes Discord markdown (`**bold**`, `__underline__`, etc.) before relaying to Minecraft to keep in-game chat clean.
-
-</Accordion>
-<Accordion title="Typing Indicators">
-
-With `show-typing-indicator: true`, the bot emits a Discord typing indicator while a player is composing a message, so Discord users see that someone is about to speak.
-
-</Accordion>
-</AccordionGroup>
-
-## Format Placeholders
-
-Customize the message appearance with `minecraft-format` (how Discord messages appear in-game) and `discord-format` (legacy fallback for bot mode). The following placeholders are substituted:
-
-| Placeholder | Replaced with |
-| --- | --- |
-| `%player%` | The Minecraft player's username |
-| `%message%` | The chat message body |
-| `%user%` | The Discord user's name |
-| `%prefix%` | The player's LuckPerms prefix |
-| `%suffix%` | The player's LuckPerms suffix |
-
-The `discord-username-format` key (`%prefix%%player%` by default) controls the webhook display name when `show-player-prefix` / `show-player-suffix` are enabled.
-
-## Next Steps
-
-<Card title="Account Verification" icon="link" href="/xdiscord/features/verification">
-Link Discord accounts to Minecraft players with secure codes and brute-force protection.
-</Card>
-
-<Card title="Configuration" icon="settings" href="/xdiscord/configuration">
-Reference for every module and key in `config.yml`.
-</Card>
+- [Server logging](/xdiscord/features/server-logging)
+- [Configuration](/xdiscord/configuration)

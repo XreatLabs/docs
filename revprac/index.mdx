@@ -1,0 +1,51 @@
+---
+title: "RevPrac"
+description: "Practice core for Paper: duels, queues, kits, arenas and ratings"
+icon: "swords"
+---
+
+RevPrac is a PvP practice plugin. Players duel each other or join a queue, fight with a fixed kit in an arena, and get their inventory back afterwards. Ranked matches change their rating.
+
+| | |
+| --- | --- |
+| **Version** | 0.1.0-SNAPSHOT |
+| **Server** | Paper 1.21.11 |
+| **Java** | 21 |
+| **Database** | SQLite (default) or PostgreSQL |
+| **License** | MIT |
+
+<Warning>
+RevPrac is in development and has no release yet. You build the jar yourself. Test it on a separate server first.
+</Warning>
+
+## What it does
+
+- **Duels**: requests, rematches, forfeits and spectating
+- **Queues**: ranked and unranked, one per kit. The accepted rating difference grows while a player waits
+- **Kits**: saved from your own inventory
+- **Arenas**: created in game or in a file
+- **Statistics**: match history, results per kit and an Elo rating
+- **Seasons**: created and activated by staff
+- **Records**: staff can look up, export and import player data
+
+<Columns cols={2}>
+  <Card title="Installation" icon="download" href="/revprac/installation">
+    Build the jar and start the server.
+  </Card>
+  <Card title="Arenas and kits" icon="map" href="/revprac/arenas-and-kits">
+    Set up your first match.
+  </Card>
+  <Card title="Commands" icon="terminal" href="/revprac/commands">
+    Commands and permissions.
+  </Card>
+  <Card title="Configuration" icon="settings" href="/revprac/configuration">
+    Match length, queues and database.
+  </Card>
+</Columns>
+
+## Current limits
+
+- Kit rules for building, hunger and natural regeneration are saved but not enforced yet
+- Blocks changed during a match are not restored. Protect your arenas with a region plugin
+- There are no party or tournament commands
+- After a crash, an unfinished match starts again from the countdown
