@@ -16,6 +16,7 @@ icon: "boxes"
 | `getServerHandler()` | Lobby and limbo selection |
 | `getPlatformHandle()` | Platform-independent actions, such as moving or kicking a player |
 | `getTOTPProvider()` | Creates and checks 2FA codes. `null` if 2FA is not available |
+| `getImageProjector()` | Displays images such as QR codes. Can be `null` |
 | `getEmailHandler()` | Sends emails. `null` if email is off |
 | `getLimboIntegration()` | Creates limbo servers. `null` on Paper |
 | `getMessages()`, `getLogger()` | Texts and logging |
@@ -32,18 +33,35 @@ void authorize(User user, P player, AuthenticatedEvent.AuthenticationReason reas
 boolean confirmTwoFactorAuth(P player, Integer code, User user);
 ```
 
-`authorize` logs a player in without a password. Call it only after your plugin has checked the identity itself:
+Use `isAuthorized(player)` to gate features. It returns false for unknown or disconnected players and while NexAuth is saving a login. `isAwaiting2FA` and `confirmTwoFactorAuth` concern **enrollment** in two-factor authentication.
+
+<Warning>
+Only a trusted login integration should call `authorize`. Verify credentials and any required second factor first. Looking up a name or UUID does not authenticate the connection. For a normal integration, check login state or [listen for logins](/nexauth/api/events#listen-for-logins).
+</Warning>
+
+`authorize` performs blocking storage work. It throws `IllegalStateException` if this connection is no longer waiting for the specified account. After a disconnect, discard any pending result for that connection.
+
+## Register providers before startup
+
+If the configuration names your password provider, database connector or migration source, register it before NexAuth reads those settings. On Paper, declare the dependency and use `onLoad()` after NexAuth loads. On Velocity, use an early `ProxyInitializeEvent` handler such as `@Subscribe(priority = 100)`.
+
+Use the plugin instance from the [platform plugin manager](/nexauth/api/overview#get-the-instance) for this early registration. The following example accepts your implementation of `CryptoProvider`.
 
 ```java
-var auth = nexAuth.getAuthorizationProvider();
-var user = nexAuth.getDatabaseProvider().getByUUID(player.getUniqueId());
+import xyz.xreatlabs.nexauth.api.crypto.CryptoProvider;
+import xyz.xreatlabs.nexauth.api.provider.NexAuthProvider;
 
-if (user != null && !auth.isAuthorized(player)) {
-    auth.authorize(user, player, AuthenticatedEvent.AuthenticationReason.LOGIN);
+public final class StartupProviders {
+    public static void register(Object instance, CryptoProvider crypto) {
+        if (!(instance instanceof NexAuthProvider<?, ?> provider)) {
+            throw new IllegalStateException("NexAuth must load first");
+        }
+        provider.getNexAuth().registerCryptoProvider(crypto);
+    }
 }
 ```
 
-`user` is `null` for players without an account, such as Bedrock players from Floodgate. `authorize` throws an exception if the player is already logged in. Both calls wait for the database, so do not run them on the main thread of a Paper server.
+Reserve `getNexAuth()` during load for registration. Use `NexAuthProvider.require` after enable when you need running services such as authorization or database access.
 
 ## PremiumProvider
 
@@ -57,6 +75,8 @@ PremiumUser getUserForUUID(UUID uuid) throws PremiumException;
 Both methods send a web request. Do not call them on the main thread.
 
 ## ServerHandler
+
+Register a custom Velocity limbo with `registerLimboServer` before returning it from a [routing listener](/nexauth/api/events#choose-a-velocity-limbo). A lobby listener can override a remembered destination or cancel selection.
 
 ```java
 S chooseLobbyServer(User user, P player, boolean remember, boolean fallback)

@@ -1,109 +1,156 @@
 ---
-title: "API overview"
+title: "NexAuth developer API"
 sidebarTitle: "Overview"
-description: "Use NexAuth from your own plugin"
+description: "Build a Paper, Purpur or Velocity plugin that checks login state and listens for NexAuth 1.0.0 events."
 icon: "book"
 ---
 
-The API lets a plugin check whether a player is logged in, react to logins, read accounts and add password hashes or import sources. The packages start with `xyz.xreatlabs.nexauth.api`.
+Use the API to check a live connection, react to a successful login or choose a player's destination. The [example plugin](https://github.com/XreatLabs/NexAuth/tree/1.0.0/tools/api-probe) runs on both Paper and Velocity.
 
 ## Add the dependency
 
-The API is not in a public Maven repository. Build it once and use it from your local Maven repository. You need JDK 25.
+Install [NexAuth.jar](https://github.com/XreatLabs/NexAuth/releases/download/1.0.0/NexAuth.jar) on the server or proxy. Compile your integration against the matching [API jar](https://github.com/XreatLabs/NexAuth/releases/download/1.0.0/API-1.0.0.jar) and your platform API. NexAuth supplies the API at runtime, so leave it out of your plugin jar.
 
-```bash
-git clone https://github.com/XreatLabs/NexAuth.git
-cd NexAuth
-./gradlew :API:publishToMavenLocal
-```
-
-<CodeGroup>
-```kotlin Gradle
-repositories {
-    mavenLocal()
-}
-
-dependencies {
-    compileOnly("xyz.xreatlabs.nexauth:API:0.0.1-beta5")
-}
-```
-
-```xml Maven
-<dependency>
-    <groupId>xyz.xreatlabs.nexauth</groupId>
-    <artifactId>API</artifactId>
-    <version>0.0.1-beta5</version>
-    <scope>provided</scope>
-</dependency>
-```
-</CodeGroup>
-
-Do not include the API in your jar.
-
-## Get the instance
-
-The main class of NexAuth implements `NexAuthProvider<P, S>`. `P` is the player type and `S` the server type of the platform.
+The API targets Java 21. Download the [sources](https://github.com/XreatLabs/NexAuth/releases/download/1.0.0/API-1.0.0-sources.jar) and [Javadoc](https://github.com/XreatLabs/NexAuth/releases/download/1.0.0/API-1.0.0-javadoc.jar) for your IDE.
 
 <Tabs>
-  <Tab title="Paper">
-    ```java
-    import org.bukkit.World;
-    import org.bukkit.entity.Player;
-    import xyz.xreatlabs.nexauth.api.NexAuthPlugin;
-    import xyz.xreatlabs.nexauth.api.provider.NexAuthProvider;
+  <Tab title="Gradle">
+    Save `API-1.0.0.jar` in your project's `libs/` directory. Add this to `build.gradle.kts` alongside your platform dependency.
 
-    @SuppressWarnings("unchecked")
-    NexAuthPlugin<Player, World> nexAuth() {
-        var plugin = getServer().getPluginManager().getPlugin("NexAuth");
-        return ((NexAuthProvider<Player, World>) plugin).getNexAuth();
+    ```kotlin
+    dependencies {
+        compileOnly(files("libs/API-1.0.0.jar"))
     }
     ```
 
-    Add `depend: [NexAuth]` to your `plugin.yml`. With `softdepend`, check that `getPlugin("NexAuth")` is not `null` first.
+    For a platform-independent module, use the local Maven installation in the next tab so Gradle also resolves the API's dependencies. Add `mavenLocal()` and `mavenCentral()` to your repositories and use `compileOnly("xyz.xreatlabs.nexauth:API:1.0.0")`.
+  </Tab>
+  <Tab title="Maven">
+    Download the [jar](https://github.com/XreatLabs/NexAuth/releases/download/1.0.0/API-1.0.0.jar) and [POM](https://github.com/XreatLabs/NexAuth/releases/download/1.0.0/API-1.0.0.pom) into the same directory. Run this command there on each build machine. The coordinates resolve from your local Maven repository.
+
+    ```bash
+    mvn install:install-file -Dfile=API-1.0.0.jar -DpomFile=API-1.0.0.pom
+    ```
+
+    Add this dependency to your plugin's `pom.xml`.
+
+    ```xml
+    <dependency>
+        <groupId>xyz.xreatlabs.nexauth</groupId>
+        <artifactId>API</artifactId>
+        <version>1.0.0</version>
+        <scope>provided</scope>
+    </dependency>
+    ```
+  </Tab>
+  <Tab title="From source">
+    With JDK 25, install the tagged API into your local Maven repository.
+
+    ```bash
+    git clone --branch 1.0.0 --depth 1 https://github.com/XreatLabs/NexAuth.git
+    cd NexAuth
+    ./gradlew :API:publishToMavenLocal
+    ```
+
+    Use `xyz.xreatlabs.nexauth:API:1.0.0` with Gradle's `compileOnly` or Maven's `provided` scope.
+  </Tab>
+</Tabs>
+
+## Get the instance
+
+`NexAuthProvider.require` checks that NexAuth has initialized and that your player and destination types match the platform. It returns a typed `NexAuthPlugin` without an unchecked cast.
+
+<Tabs>
+  <Tab title="Paper and Purpur">
+    For a Bukkit plugin, set `depend: [NexAuth]` in `plugin.yml`. For a native Paper plugin, add the following to `paper-plugin.yml` so your plugin can load the API classes.
+
+    ```yaml
+    dependencies:
+      server:
+        NexAuth:
+          load: BEFORE
+          required: true
+          join-classpath: true
+    ```
+
+    Look up NexAuth in `onEnable()`. On Paper a destination is a Bukkit `World`.
+
+    ```java
+    import org.bukkit.World;
+    import org.bukkit.entity.Player;
+    import org.bukkit.plugin.java.JavaPlugin;
+    import xyz.xreatlabs.nexauth.api.NexAuthPlugin;
+    import xyz.xreatlabs.nexauth.api.provider.NexAuthProvider;
+
+    public final class PaperExample extends JavaPlugin {
+        private NexAuthPlugin<Player, World> nexAuth;
+
+        @Override
+        public void onEnable() {
+            var instance = getServer().getPluginManager().getPlugin("NexAuth");
+            nexAuth = NexAuthProvider.require(instance, Player.class, World.class);
+        }
+
+        public boolean canPlay(Player player) {
+            return nexAuth.getAuthorizationProvider().isAuthorized(player);
+        }
+    }
+    ```
   </Tab>
   <Tab title="Velocity">
+    Declare the `nexauth` dependency and run the lookup late in `ProxyInitializeEvent`. A destination is a `RegisteredServer`.
+
     ```java
+    import com.google.inject.Inject;
+    import com.velocitypowered.api.event.Subscribe;
+    import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
+    import com.velocitypowered.api.plugin.Dependency;
+    import com.velocitypowered.api.plugin.Plugin;
     import com.velocitypowered.api.proxy.Player;
+    import com.velocitypowered.api.proxy.ProxyServer;
     import com.velocitypowered.api.proxy.server.RegisteredServer;
     import xyz.xreatlabs.nexauth.api.NexAuthPlugin;
     import xyz.xreatlabs.nexauth.api.provider.NexAuthProvider;
 
-    @SuppressWarnings("unchecked")
-    NexAuthPlugin<Player, RegisteredServer> nexAuth(ProxyServer server) {
-        var plugin = server.getPluginManager()
-            .getPlugin("nexauth")
-            .flatMap(container -> container.getInstance())
-            .orElseThrow();
-        return ((NexAuthProvider<Player, RegisteredServer>) plugin).getNexAuth();
+    @Plugin(id = "example", dependencies = @Dependency(id = "nexauth"))
+    public final class VelocityExample {
+        private final ProxyServer server;
+        private NexAuthPlugin<Player, RegisteredServer> nexAuth;
+
+        @Inject
+        public VelocityExample(ProxyServer server) {
+            this.server = server;
+        }
+
+        @Subscribe(priority = -100)
+        public void initialize(ProxyInitializeEvent event) {
+            var instance = server.getPluginManager().getPlugin("nexauth")
+                .flatMap(container -> container.getInstance()).orElseThrow();
+            nexAuth = NexAuthProvider.require(instance, Player.class, RegisteredServer.class);
+        }
+
+        public boolean canPlay(Player player) {
+            return nexAuth.getAuthorizationProvider().isAuthorized(player);
+        }
     }
     ```
-
-    Declare `@Dependency(id = "nexauth")` and call this in `ProxyInitializeEvent` or later.
   </Tab>
 </Tabs>
 
+For an optional integration, check for NexAuth with the platform plugin manager before loading any class that references the API. Keep those references in a separate integration class.
+
 ## Check a player
 
-`nexAuth` is the instance from the method above.
+Call `canPlay(player)` when the player tries to use a protected feature. The result belongs to the current connection. It stays false until authentication completes and returns false for unknown or disconnected players. An account in the database alone does not prove that the person connecting owns it.
 
-```java
-var auth = nexAuth.getAuthorizationProvider();
-
-if (auth.isAuthorized(player)) {
-    // logged in
-}
-```
+To run code once per successful login, [subscribe to the authenticated event](/nexauth/api/events). The event can fire before the player reaches the lobby.
 
 ## Where to go next
 
 | Page | Contents |
 | --- | --- |
-| [Providers](/nexauth/api/providers) | Everything `NexAuthPlugin` offers |
-| [Events](/nexauth/api/events) | Logins, wrong passwords, server selection |
-| [Database](/nexauth/api/database) | Read and change accounts |
-| [Password hashing](/nexauth/api/crypto) | Add your own hash |
-| [Integrations](/nexauth/api/integrations) | LuckPerms, Floodgate and others |
-
-<Warning>
-NexAuth is in beta, and the API can change between versions.
-</Warning>
+| [Providers](/nexauth/api/providers) | Login state, platform services and startup registration |
+| [Events](/nexauth/api/events) | Logins, account changes and server selection |
+| [Database](/nexauth/api/database) | Read accounts and update individual fields |
+| [Password hashing](/nexauth/api/crypto) | Check passwords and register providers |
+| [Integrations](/nexauth/api/integrations) | LuckPerms, Floodgate and other plugins |

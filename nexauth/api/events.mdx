@@ -1,41 +1,51 @@
 ---
 title: "Events"
-description: "React to logins, wrong passwords and server selection"
+description: "Subscribe to login and account changes, clean up listeners and choose destinations."
 icon: "radio"
 ---
 
-NexAuth has its own events, which work the same on Velocity and Paper. They are not Bukkit or Velocity events.
+NexAuth dispatches events through its own event provider on both platforms. Get the [running API](/nexauth/api/overview#get-the-instance) before subscribing.
+
+## Listen for logins
+
+Call `listen(nexAuth)` after initialization. Save the returned `Runnable` in a field and run it in Paper's `onDisable()` or Velocity's `ProxyShutdownEvent` handler. It removes the same listener that you registered.
 
 ```java
-var events = nexAuth.getEventProvider();
-var types = nexAuth.getEventTypes();
+import xyz.xreatlabs.nexauth.api.NexAuthPlugin;
 
-var handler = events.subscribe(types.authenticated, event -> {
-    var player = event.getPlayer();
-    if (player != null) {
-        String name = event.getPlatformHandle().getUsernameForPlayer(player);
-        getLogger().info(name + " logged in: " + event.getReason());
+public final class LoginListener {
+    public static <P, S> Runnable listen(NexAuthPlugin<P, S> nexAuth) {
+        var events = nexAuth.getEventProvider();
+        var handler = events.subscribe(nexAuth.getEventTypes().authenticated, event -> {
+            nexAuth.getLogger().info(event.getUUID() + " logged in via " + event.getReason());
+        });
+        return () -> events.unsubscribe(handler);
     }
-});
-
-// later
-events.unsubscribe(handler);
+}
 ```
 
-| Type | Event | When |
-| --- | --- | --- |
-| `authenticated` | `AuthenticatedEvent` | A player is logged in |
-| `wrongPassword` | `WrongPasswordEvent` | A password or code was wrong |
-| `passwordChange` | `PasswordChangeEvent` | A password was changed |
-| `premiumLoginSwitch` | `PremiumLoginSwitchEvent` | Automatic login was turned on or off |
-| `limboServerChoose` | `LimboServerChooseEvent` | NexAuth picks a limbo |
-| `lobbyServerChoose` | `LobbyServerChooseEvent` | NexAuth picks a lobby |
+<Warning>
+Listeners run synchronously on the caller's thread, which can be a worker. Schedule thread-sensitive platform operations on the appropriate scheduler. Keep blocking database and network calls out of listeners. Make routing decisions before the listener returns.
+</Warning>
 
-All events have `getUUID()`, `getPlayer()`, `getAudience()`, `getUser()` and `getPlugin()`. `getPlayer()` is `null` when the player did not make the change themselves, and `getUser()` is `null` for players from Floodgate.
+## Event types
+
+Pass a field from `nexAuth.getEventTypes()` to `subscribe`.
+
+| Field | Event | When |
+| --- | --- | --- |
+| `authenticated` | `AuthenticatedEvent` | Authorization succeeded, possibly before transfer to a backend |
+| `wrongPassword` | `WrongPasswordEvent` | A password or code was wrong |
+| `passwordChange` | `PasswordChangeEvent` | The replacement password was saved, including a staff change or email reset |
+| `premiumLoginSwitch` | `PremiumLoginSwitchEvent` | A player or administrator changed automatic login, before the database write |
+| `limboServerChoose` | `LimboServerChooseEvent` | NexAuth needs a limbo |
+| `lobbyServerChoose` | `LobbyServerChooseEvent` | NexAuth needs a lobby or fallback |
+
+Use `getUUID()` to identify the affected account even when a staff action has no live `getPlayer()`. Check `getUser()` for `null` before reading an account, particularly with Floodgate.
 
 ## AuthenticatedEvent
 
-`getReason()` returns `LOGIN`, `REGISTER`, `PREMIUM` or `SESSION`.
+`getReason()` returns `LOGIN`, `REGISTER`, `PREMIUM` or `SESSION`. Check `getAuthorizationProvider().isAuthorized(player)` again if you act on the connection later.
 
 ## WrongPasswordEvent
 
@@ -43,18 +53,31 @@ All events have `getUUID()`, `getPlayer()`, `getAudience()`, `getUser()` and `ge
 
 ## PasswordChangeEvent
 
-`getOldPassword()` returns the hash that was replaced.
+`getOldPassword()` returns the previous hash or `null` if the account had no password. Keep hashes out of logs.
 
 ## Choose the lobby yourself
 
+The listener can override or cancel selection even if NexAuth remembers the last server. In this example, `vipLobby` is a registered destination and `isVip` checks cached permissions.
+
 ```java
-events.subscribe(types.lobbyServerChoose, event -> {
+var events = nexAuth.getEventProvider();
+var types = nexAuth.getEventTypes();
+var lobbyHandler = events.subscribe(types.lobbyServerChoose, event -> {
     if (isVip(event.getUUID())) {
         event.setServer(vipLobby);
     }
 });
 ```
 
-Without `setServer`, NexAuth picks from the configured lobbies. `isFallback()` tells you whether the player's last server stopped, and `setCancelled(true)` aborts the selection.
+Leave the destination unset to keep normal routing. Use `Boolean.TRUE.equals(event.isFallback())` to check for a fallback because the value can be unknown. `setCancelled(true)` aborts selection.
 
-`LimboServerChooseEvent` works the same way but cannot be cancelled.
+## Choose a Velocity limbo
+
+Register your `RegisteredServer` as a limbo **before** selecting it. Velocity only allows unauthenticated players to reach registered limbos. Use a dedicated authentication server here. A limbo selection cannot be cancelled.
+
+```java
+nexAuth.getServerHandler().registerLimboServer(limbo);
+var limboHandler = events.subscribe(types.limboServerChoose, event -> event.setServer(limbo));
+```
+
+Remove both handlers with `events.unsubscribe(lobbyHandler)` and `events.unsubscribe(limboHandler)` when your integration stops.

@@ -13,14 +13,14 @@ NexAuth protects accounts on servers that run in offline mode. Players register 
 
 | | |
 | --- | --- |
-| **Version** | 0.0.1-beta5 |
+| **Version** | [1.0.0](https://github.com/XreatLabs/NexAuth/releases/tag/1.0.0) |
 | **Proxy** | Velocity, tested with 4.4.1 |
 | **Server** | Paper or Purpur, 1.20 to 26.4.1. Spigot is not supported |
 | **Java** | 21 or newer. Paper 26.x and Velocity 4.x need 25 |
 | **License** | MPL-2.0 |
 
 <Warning>
-Back up the plugin folder and database before updating. The TOML examples cover builds with [automatic configuration conversion](/nexauth/installation/first-run#upgrade-an-existing-server). Older builds use `.conf` files.
+Back up the plugin folder and database before updating. Version 1.0.0 [converts existing configuration files](/nexauth/installation/first-run#upgrade-an-existing-server) from `.conf` to TOML at startup.
 </Warning>
 
 <Columns cols={2}>
@@ -40,7 +40,9 @@ Back up the plugin folder and database before updating. The TOML examples cover 
 
 ## Download
 
-Get `NexAuth.jar` from [Modrinth](https://modrinth.com/plugin/nexauth). The same jar works on Velocity and Paper. The [GitHub releases](https://github.com/XreatLabs/NexAuth/releases) may be behind Modrinth.
+Download [NexAuth.jar](https://github.com/XreatLabs/NexAuth/releases/download/1.0.0/NexAuth.jar) from GitHub or [Modrinth](https://modrinth.com/plugin/nexauth/version/qYiINCL7). The same jar works on Velocity and Paper.
+
+Building an integration? The [developer API guide](/nexauth/api/overview) includes the matching API jar, Maven setup and examples for both platforms.
 
 ## BungeeCord
 

@@ -23,7 +23,7 @@ For example, give a permission only after login:
 
 ## Floodgate
 
-Bedrock players from Floodgate count as logged in, and they have no account in the database. `getByUUID` returns `null` for them, and so does `getUser()` in events.
+Floodgate players can be authorized without a local account. Use `isAuthorized(player)` for live access checks. Handle a missing `getUser()` in events or a `null` result from `getByUUID`.
 
 ## Protocolize
 

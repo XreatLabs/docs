@@ -7,12 +7,12 @@ icon: "hammer"
 You need JDK 25 and Git. NexAuth uses Gradle, and the wrapper is included.
 
 ```bash
-git clone https://github.com/XreatLabs/NexAuth.git
+git clone --branch 1.0.0 https://github.com/XreatLabs/NexAuth.git
 cd NexAuth
 ./gradlew :Plugin:test shadowJar
 ```
 
-The jar is written to `Plugin/build/libs/`. It runs on Java 21 and works on Velocity and Paper.
+The build produces `Plugin/build/libs/NexAuth.jar` with Java 21 bytecode. Use Java 25 to run Paper 26.x or Velocity 4.x. For integrations, get the standalone jar from the [developer API guide](/nexauth/api/overview).
 
 If JDK 25 is not your default, set `JAVA_HOME` for the command:
 
@@ -28,6 +28,9 @@ JAVA_HOME=/path/to/jdk-25 ./gradlew shadowJar
 | `./gradlew spotlessCheck` | Code format |
 | `./gradlew spotlessApply` | Fix the format |
 | `./gradlew spotbugsMain` | Static analysis |
+| `./gradlew :API:publishToMavenLocal` | Install the API in your local Maven repository |
+| `tools/api-probe/build.sh` | Compile a separate Paper and Velocity integration against the API |
+| `python3 tools/check-release.py` | Run checks and verify packaged plugin and API artifacts |
 
 ## Test on real servers
 

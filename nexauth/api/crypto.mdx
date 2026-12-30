@@ -4,7 +4,7 @@ description: "Check passwords and add your own hash"
 icon: "hashtag"
 ---
 
-NexAuth stores a password together with the name of the provider that created its hash. Old hashes therefore stay valid when the default changes.
+NexAuth stores the provider ID alongside each password hash. Keep the old provider available when you change the default so existing accounts can still log in.
 
 | ID | Provider |
 | --- | --- |
@@ -14,6 +14,8 @@ NexAuth stores a password together with the name of the provider that created it
 | `LOGIT-SHA-256` | For accounts from LogIt |
 
 ## Check a password
+
+Run password checks and database writes on a worker thread. A matching hash alone does not complete login. Let NexAuth handle the session and any required second factor.
 
 ```java
 boolean correct(NexAuthPlugin<?, ?> nexAuth, User user, String input) {
@@ -44,31 +46,14 @@ Always check the hash. `createHash` returns `null` when it fails, for example wh
 
 ## Add a provider
 
-```java
-public final class MyCryptoProvider implements CryptoProvider {
+[Register the provider before startup](/nexauth/api/providers#register-providers-before-startup) if the configuration selects it. Use a stable identifier and delegate hashing and verification to a maintained password hashing library.
 
-    @Override
-    public HashedPassword createHash(String password) {
-        String salt = newSalt();
-        return new HashedPassword(hash(password, salt), salt, getIdentifier());
-    }
+Implement `CryptoProvider` with these methods.
 
-    @Override
-    public boolean matches(String input, HashedPassword password) {
-        byte[] expected = password.hash().getBytes(StandardCharsets.UTF_8);
-        byte[] actual = hash(input, password.salt()).getBytes(StandardCharsets.UTF_8);
-        return MessageDigest.isEqual(expected, actual);
-    }
+| Method | Contract |
+| --- | --- |
+| `getIdentifier()` | Return the provider ID used in the configuration and stored hashes. |
+| `createHash(String password)` | Return a `HashedPassword` with the encoded hash, optional salt and provider ID. Return `null` on failure. |
+| `matches(String input, HashedPassword password)` | Verify the input against the stored hash using your library's verification routine. |
 
-    @Override
-    public String getIdentifier() {
-        return "My-Hash";
-    }
-}
-```
-
-```java
-nexAuth.registerCryptoProvider(new MyCryptoProvider());
-```
-
-`newSalt` and `hash` stand for your own code. Hashing is slow on purpose, so do not run it on the main thread.
+Call `nexAuth.registerCryptoProvider(provider)` with your implementation during registration.

@@ -5,11 +5,11 @@ icon: "database"
 ---
 
 ```java
-ReadWriteDatabaseProvider database = nexAuth.getDatabaseProvider();
+var database = nexAuth.getDatabaseProvider();
 ```
 
 <Warning>
-These calls wait for the database. Do not use them on the main thread of a Paper server.
+These calls block until the database responds. Use a worker thread and return to the platform scheduler for operations that require it.
 </Warning>
 
 ## Read
@@ -22,11 +22,11 @@ Collection<User> getAllUsers();
 Collection<User> getByIP(String ip);
 ```
 
-The methods for one account return `null` if there is none.
+Single-account lookups return `null` when no account exists. Check the [authorization provider](/nexauth/api/providers#authorizationprovider) for a live login. The example below reads account information asynchronously on Paper.
 
 ```java
 Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-    User user = database.getByName("Steve");
+    var user = database.getByName("Steve");
 
     if (user != null && user.isRegistered()) {
         getLogger().info("Joined: " + user.getJoinDate());
@@ -40,10 +40,14 @@ Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
 void insertUser(User user);
 void insertUsers(Collection<User> users);
 void updateUser(User user);
+void updateLastSeen(UUID uuid, Timestamp time);
+void updateLastServer(UUID uuid, String server);
 void deleteUser(User user);
 ```
 
-A change to a `User` is saved only when you call `updateUser`:
+For join and disconnect updates, prefer `updateLastSeen` with a `java.sql.Timestamp` or `updateLastServer` with the server or world name. The built-in SQL providers update only the requested column. Custom `ReadWriteDatabaseProvider` implementations inherit a read and full update by default. Override both methods to avoid overwriting concurrent changes.
+
+For a full account edit, modify a freshly loaded `User` and persist it with `updateUser`.
 
 ```java
 user.setEmail("new@example.com");
@@ -59,8 +63,8 @@ database.updateUser(user);
 | `getUuid()` | UUID on this server |
 | `getPremiumUUID()` | UUID at Mojang, or `null` |
 | `getLastNickname()` | Name |
-| `isRegistered()` | Has a password or automatic login |
-| `autoLoginEnabled()` | Automatic login is on |
+| `isRegistered()` | Has a password |
+| `autoLoginEnabled()` | Has a linked premium UUID for automatic login |
 | `getHashedPassword()` | Password hash, or `null` |
 | `getSecret()` | 2FA secret, or `null` |
 | `getEmail()` | Email address, or `null` |
@@ -72,7 +76,7 @@ Most values have a matching setter. Never log hashes, secrets or addresses.
 
 ## Add an import source
 
-`registerReadProvider` adds a source that can be used as `migration.type`:
+Call `registerReadProvider` [before startup](/nexauth/api/providers#register-providers-before-startup) to add a source for `migration.type`. Supply your reader and its connector class.
 
 ```java
 nexAuth.registerReadProvider(
