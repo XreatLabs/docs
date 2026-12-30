@@ -7,7 +7,7 @@ icon: "gear"
 Use `config.toml` for settings and [`messages.toml`](/nexauth/messages) for player-facing text. Both files live in `plugins/nexauth/` on Velocity and `plugins/NexAuth/` on Paper or Purpur.
 
 <Note>
-If your installation uses `config.conf` or `messages.conf`, [upgrade to a TOML-enabled build](/nexauth/installation/first-run#upgrade-an-existing-server). NexAuth converts each file on startup. Renaming a file leaves its contents in the old format.
+If your installation uses `config.conf` or `messages.conf`, [upgrade to NexAuth 1.0.0](/nexauth/installation/first-run#upgrade-an-existing-server). NexAuth converts each file on startup. Renaming a file leaves its contents in the old format.
 </Note>
 
 ## Edit a setting
@@ -139,6 +139,8 @@ password = "app-password"
 sender = "My Network"
 email = "noreply@example.com"
 ```
+
+NexAuth always encrypts the connection. Port 465 uses TLS from the start, and every other port must support STARTTLS. The certificate of the mail server has to be valid and match `host`, so a self-signed one does not work.
 
 The `username` authenticates to the SMTP server. The `email` and `sender` fields set the address and name players see. Restart and test with `/nexauth email test <address>`. Edit the [email templates](/nexauth/messages#email-templates) separately.
 

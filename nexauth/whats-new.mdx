@@ -1,0 +1,55 @@
+---
+title: "What's new in 1.0.0"
+sidebarTitle: "What's new"
+description: "Changes in NexAuth 1.0.0 and what to check when you upgrade from a beta"
+icon: "sparkles"
+---
+
+NexAuth 1.0.0 is the first stable release, published on December 30, 2026. Download it from [GitHub](https://github.com/XreatLabs/NexAuth/releases/tag/1.0.0) or [Modrinth](https://modrinth.com/plugin/nexauth/version/qYiINCL7), then follow the [upgrade steps](/nexauth/installation/first-run#upgrade-an-existing-server).
+
+## Check these when you upgrade
+
+| Change | What to do |
+| --- | --- |
+| Settings and messages moved to [`config.toml`](/nexauth/configuration) and [`messages.toml`](/nexauth/messages) | Nothing. NexAuth imports your `.conf` files at startup. Edit the TOML files from then on |
+| [Email](/nexauth/configuration#email) requires TLS and a valid certificate | Run `/nexauth email test <address>`. Mail servers with a self-signed certificate no longer work |
+| Players with [2FA](/nexauth/features/totp) need their code even without Protocolize | Tell players who enrolled earlier. Staff can turn 2FA off for a lost phone |
+| Plugins that send waiting players to their own Velocity limbo must [register it](/nexauth/api/events#choose-a-velocity-limbo) | Update those plugins and build them against the 1.0.0 API |
+
+## Configuration
+
+- `/nexauth reload` checks both files first. If one has a mistake, the server keeps the settings and messages it already uses.
+- Later updates add missing settings by themselves and save a backup before they change a file.
+- The reload summary hides passwords and other secrets.
+
+## Login and security
+
+- [Lockout and backoff](/nexauth/features/security) count failures per account and IP address. Rejoining no longer clears them, and wrong passwords in `/changepassword`, `/premium` and `/setemail` count too. Both are still off by default.
+- If the database or Mojang fails during login, the player is disconnected with a message.
+- A login counts only after NexAuth has saved it.
+- Taking over the former name of a premium player no longer gives access to their account.
+- With SQLite and PostgreSQL, two accounts can no longer be registered with names that differ only in capitalization.
+- 2FA codes that start with 0 work.
+
+## Velocity
+
+- The [built-in limbo](/nexauth/developers/limbo) was rewritten. In our local test, a 26.4.1 client joining it used about 0.3 ms of processor time instead of 4 ms.
+- The limbo listens only on the proxy machine itself and tries the next port in `limbo-port-range` if one is taken. `limbo-max-players` can limit how many players it holds.
+- Players who are not logged in can only reach limbo servers, even if another plugin tries to move them.
+- If a backend refuses a player, they see its reason, and the proxy logs it.
+
+## Paper
+
+- More actions are blocked before login, and the inventory stays hidden on newer Minecraft versions.
+- Paper and Purpur 1.20 to 26.4.1 are supported.
+
+## Database
+
+- MySQL 8 works with its default login method when it runs on the same machine. For a remote server, see [MySQL 8 on another machine](/nexauth/installation/database#mysql-8-on-another-machine).
+- [Importing accounts](/nexauth/installation/database#migrate-from-another-plugin) from another plugin is much faster.
+
+## Developer API
+
+The API has its own jar with sources and Javadoc, and `NexAuthProvider.require` returns a typed instance on Paper and Velocity. Start with the [API overview](/nexauth/api/overview).
+
+The [full changelog](https://github.com/XreatLabs/NexAuth/blob/1.0.0/CHANGELOG.md) lists every change.

@@ -73,6 +73,20 @@ CREATE DATABASE nexauth OWNER nexauth;
 
 If the database runs on another machine, replace `localhost` with the address of your server in the MySQL commands.
 
+### MySQL 8 on another machine
+
+MySQL 8 and newer accept a password only over a secure connection by default. When `host` is `localhost` or a `127.x.x.x` address, NexAuth takes care of this. For a remote server, the console may say that MySQL only accepts the password over a secure connection. Add one of these to the end of `jdbc-url` in `[database.properties.mysql]`:
+
+| Option | Use |
+| --- | --- |
+| `&sslMode=verify-full` | Encrypts the connection and checks the certificate. Recommended |
+| `&sslMode=trust` | Encrypts the connection but does not check the certificate |
+| `&allowPublicKeyRetrieval=true` | Works without TLS. Only for a network you trust |
+
+```toml
+jdbc-url = "jdbc:mariadb://%host%:%port%/%database%?autoReconnect=true&zeroDateTimeBehavior=convertToNull&sslMode=verify-full"
+```
+
 ## Migrate from another plugin
 
 NexAuth reads the source at startup while `on-next-startup` is true. It can preserve passwords for supported hash formats.

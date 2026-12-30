@@ -9,21 +9,28 @@ NexAuth keeps its files in `plugins/nexauth/` on Velocity and `plugins/NexAuth/`
 ## Upgrade an existing server
 
 1. Stop the server or proxy. Back up the NexAuth folder and database.
-2. Replace the old jar with a TOML-enabled build. Leave `config.conf` and `messages.conf` in place.
+2. Replace the old jar with [NexAuth 1.0.0](/nexauth#download). Keep the old jar in case you need to go back. Leave `config.conf` and `messages.conf` in place.
 3. Start the server or proxy. NexAuth converts the files and continues startup. You do not need a second restart for the conversion.
 4. Check the console for the import messages and run `/nexauth doctor`. Make future edits in `config.toml` and `messages.toml`.
+5. Register a test account, log in, and try a wrong password. Test premium login, 2FA and email too if you use them.
+
+[What's new in 1.0.0](/nexauth/whats-new#check-these-when-you-upgrade) lists the changes that can affect your setup.
 
 NexAuth handles settings and messages independently. If `config.toml` already exists, it takes precedence over `config.conf`. NexAuth can still import `messages.conf` if `messages.toml` is missing. The originals stay unchanged, including their comments.
 
 The importer keeps custom values and translations, converts older keys, and changes forced hosts like `"play§example§com"` to `"play.example.com"`. You do not need to enable the database import option for this upgrade.
 
 <Warning>
-If a TOML file is invalid, NexAuth reports the error instead of falling back to the old file. Fix the file named in the console and start again. If your jar still generates only `.conf` files, it uses the older format.
+If a TOML file is invalid, NexAuth reports the error instead of falling back to the old file. Fix the file named in the console and start again. If your jar still generates only `.conf` files, it is a beta version from before 1.0.0.
 </Warning>
+
+### Go back to the old version
+
+Stop the server or proxy. Restore the old jar, the NexAuth folder and the database from the same backup, then start it again. Accounts and passwords changed since that backup are lost.
 
 ## Later updates
 
-When a new build adds settings or messages, NexAuth fills in missing keys on load. Before rewriting an existing TOML file, it saves the previous contents alongside it as `config.toml.<id>.bak` or `messages.toml.<id>.bak`. Complete, current files stay untouched. Keep the old files and backups private because they can contain credentials.
+When a new version adds settings or messages, NexAuth fills in missing keys on load. Before rewriting an existing TOML file, it saves the previous contents alongside it as `config.toml.<id>.bak` or `messages.toml.<id>.bak`. Complete, current files stay untouched. Keep the old files and backups private because they can contain credentials.
 
 Leave both `revision` values unchanged. If a file has a newer revision than the jar supports, use the matching jar or restore a compatible backup.
 
@@ -70,4 +77,5 @@ On a fresh install, NexAuth downloads libraries, creates both TOML files, and st
 | --- | --- |
 | There's no available limbo to connect you to | Check `limbo`. On Velocity, also check that a port in `limbo-port-range` is free |
 | There's no available lobby to connect you to | Check that `lobby.root` names existing servers or worlds. On Velocity, check that the lobby is online |
+| Your account could not be loaded | NexAuth could not read or save the account, or could not verify it. The console shows the reason |
 | Use the exact capitalization ... | The account was registered with other capitalization. Use the name exactly as shown |

@@ -26,8 +26,10 @@ duration-ms = 300000
 ```
 
 - **Backoff** makes players wait after a wrong password, longer each time.
-- **Lockout** blocks attempts for the same account and IP for five minutes after ten failures in this example. Reconnecting does not clear the lockout or backoff.
+- **Lockout** blocks attempts for the same account and IP for five minutes after ten failures in this example. Reconnecting does not clear the lockout or backoff. The owner can still log in from another address.
 - **`max-login-attempts`** kicks the player after five failed attempts on one connection in this example.
+
+Wrong passwords in `/changepassword`, `/premium` and `/setemail` count toward the backoff and lockout too.
 
 ## Network
 

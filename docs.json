@@ -59,6 +59,7 @@
             "group": "Get started",
             "pages": [
               "nexauth/index",
+              "nexauth/whats-new",
               "nexauth/features"
             ]
           },
