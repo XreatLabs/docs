@@ -8,12 +8,18 @@ Players can protect their account with a code from an app such as Google Authent
 
 ## Requirements
 
-- NexAuth on **Velocity**. 2FA is not available on Paper.
-- [Protocolize](https://github.com/Exceptionflug/protocolize) on the proxy.
-- `totp.enabled=true`, which is the default.
-- For the setup, a Minecraft client from 1.13 to 1.21.1. NexAuth shows the QR code on a map, and newer clients cannot display it yet.
+NexAuth checks codes for enrolled accounts on both Paper and Velocity while `[totp]` has `enabled = true`. Removing Protocolize leaves those checks active.
 
-Without Protocolize, the commands `/2fa` and `/2faconfirm` do not exist.
+To enroll, players need a Velocity proxy with [Protocolize](https://github.com/Exceptionflug/protocolize) and a Minecraft client from 1.13 through 1.21.1 to display the QR map. Once enrolled, they can switch back to their usual client.
+
+Edit the existing `[totp]` table in `config.toml`. The label identifies your server in the authenticator app. Restart after enabling the feature.
+
+```toml
+[totp]
+enabled = true
+label = "My Network"
+delay = 1000
+```
 
 ## Set it up
 
@@ -28,7 +34,7 @@ From now on, log in with both:
 /login <password> <code>
 ```
 
-If the map disappears too quickly, raise `totp.delay`.
+If the map disappears too quickly, increase `delay` in milliseconds under `[totp]`.
 
 ## Lost phone
 
@@ -42,14 +48,13 @@ Make sure that the request really comes from the owner of the account.
 
 ## Limit wrong codes
 
-```hocon
-security {
-    totp {
-        attempt-limit-enabled=true
-        max-attempts=5
-        attempt-window-ms=300000
-    }
-}
+Edit `[security.totp]` in `config.toml` to limit incorrect setup codes. This example allows five attempts in five minutes.
+
+```toml
+[security.totp]
+attempt-limit-enabled = true
+max-attempts = 5
+attempt-window-ms = 300000
 ```
 
-This limits wrong codes during the setup.
+For failed login attempts, see [login protection](/nexauth/features/security).

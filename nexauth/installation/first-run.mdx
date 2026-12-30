@@ -1,17 +1,42 @@
 ---
-title: "First run"
-description: "What happens on the first start, and what to check"
+title: "First run and upgrades"
+description: "Generate TOML files on a new server or convert your existing NexAuth configuration"
 icon: "list-check"
 ---
 
-On the first start NexAuth downloads its libraries, writes its files and shuts the proxy or server down. This is intended: the default configuration rarely fits your server names.
+NexAuth keeps its files in `plugins/nexauth/` on Velocity and `plugins/NexAuth/` on Paper or Purpur.
+
+## Upgrade an existing server
+
+1. Stop the server or proxy. Back up the NexAuth folder and database.
+2. Replace the old jar with a TOML-enabled build. Leave `config.conf` and `messages.conf` in place.
+3. Start the server or proxy. NexAuth converts the files and continues startup. You do not need a second restart for the conversion.
+4. Check the console for the import messages and run `/nexauth doctor`. Make future edits in `config.toml` and `messages.toml`.
+
+NexAuth handles settings and messages independently. If `config.toml` already exists, it takes precedence over `config.conf`. NexAuth can still import `messages.conf` if `messages.toml` is missing. The originals stay unchanged, including their comments.
+
+The importer keeps custom values and translations, converts older keys, and changes forced hosts like `"play§example§com"` to `"play.example.com"`. You do not need to enable the database import option for this upgrade.
+
+<Warning>
+If a TOML file is invalid, NexAuth reports the error instead of falling back to the old file. Fix the file named in the console and start again. If your jar still generates only `.conf` files, it uses the older format.
+</Warning>
+
+## Later updates
+
+When a new build adds settings or messages, NexAuth fills in missing keys on load. Before rewriting an existing TOML file, it saves the previous contents alongside it as `config.toml.<id>.bak` or `messages.toml.<id>.bak`. Complete, current files stay untouched. Keep the old files and backups private because they can contain credentials.
+
+Leave both `revision` values unchanged. If a file has a newer revision than the jar supports, use the matching jar or restore a compatible backup.
+
+## New installation
+
+On a fresh install, NexAuth downloads libraries, creates both TOML files, and stops once. Check the destinations before starting it again.
 
 | File | Contents |
 | --- | --- |
-| `config.conf` | [Configuration](/nexauth/configuration) |
-| `messages.conf` | All texts |
-| `forbidden-passwords.txt` | Passwords nobody can use |
-| `user-data.db` | Accounts, with SQLite |
+| [`config.toml`](/nexauth/configuration) | Login rules, servers or worlds, storage, and integrations |
+| [`messages.toml`](/nexauth/messages) | Chat, titles, disconnects, commands, and email templates |
+| `forbidden-passwords.txt` | Passwords players cannot use |
+| `user-data.db` | Accounts when using SQLite |
 | `lib/` | Downloaded libraries |
 
 ## Checklist
@@ -35,7 +60,7 @@ On the first start NexAuth downloads its libraries, writes its files and shuts t
     Register, leave, join again and log in. If you own Minecraft, also run `/premium <password>`, then `/premiumconfirm`, and join again. You should be logged in without a password.
   </Step>
   <Step title="Consider the protection options">
-    Set `minimum-password-length` and turn on `security.login.backoff` and `security.login.lockout`. All three are off by default.
+    The minimum password length, login backoff, and lockout are off by default. See [how to enable these limits](/nexauth/features/security).
   </Step>
 </Steps>
 
@@ -45,4 +70,4 @@ On the first start NexAuth downloads its libraries, writes its files and shuts t
 | --- | --- |
 | There's no available limbo to connect you to | Check `limbo`. On Velocity, also check that a port in `limbo-port-range` is free |
 | There's no available lobby to connect you to | Check that `lobby.root` names existing servers or worlds. On Velocity, check that the lobby is online |
-| Please, change your username to ... | The account was registered with other capitalization. Use the name exactly as shown |
+| Use the exact capitalization ... | The account was registered with other capitalization. Use the name exactly as shown |

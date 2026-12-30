@@ -14,10 +14,12 @@ All of these work in the console too. The [permissions](/nexauth/commands/permis
 | `/nexauth status` | Current state |
 | `/nexauth doctor` | Checks the configuration, the database and the integrations, and suggests fixes |
 | `/nexauth dump` | Writes a report to `dumps/` for support |
-| `/nexauth reload` | Reloads `config.conf` and `messages.conf` and shows what changed |
-| `/nexauth reload configuration` | Reloads only the configuration |
-| `/nexauth reload messages` | Reloads only the messages |
+| `/nexauth reload` | Validates `config.toml` and `messages.toml` together and shows what changed |
+| `/nexauth reload configuration` | Reloads only `config.toml` |
+| `/nexauth reload messages` | Reloads only `messages.toml` |
 | `/nexauth email test <address>` | Sends a test email |
+
+If either file fails validation, `/nexauth reload` keeps both previous versions active. Hover over the summary in game to see changes. Passwords and JDBC URLs are hidden. [Restart after changing routing, database connections, or integrations](/nexauth/configuration#apply-changes).
 
 <Note>
 A dump lists your servers, plugins and running threads. Read it before you share it in public.

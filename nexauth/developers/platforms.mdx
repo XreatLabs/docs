@@ -12,7 +12,7 @@ icon: "layer-group"
 | Server type `S` | `RegisteredServer` | `World` |
 | Limbo | Built-in server, or one from `velocity.toml` | Void world |
 | Premium check | By Velocity | By NexAuth, on packet level |
-| 2FA | With Protocolize | Not available |
+| 2FA | Login checks and QR setup with Protocolize | Login checks for enrolled accounts |
 
 Shared code never uses these types directly. It works with `P`, `S` and `PlatformHandle<P, S>`, which moves and kicks players, finds servers and reads addresses.
 

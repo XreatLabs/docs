@@ -76,6 +76,7 @@
             "group": "Use NexAuth",
             "pages": [
               "nexauth/configuration",
+              "nexauth/messages",
               "nexauth/features/offline",
               "nexauth/features/premium",
               "nexauth/features/totp",

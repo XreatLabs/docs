@@ -6,9 +6,11 @@ icon: "clock"
 
 With sessions, a player who rejoins from the same IP address does not need the password again for some time. Sessions are off by default.
 
-```hocon
+Set `session-timeout` near the top of `config.toml`, before the first table.
+
+```toml
 # One day, in seconds
-session-timeout=86400
+session-timeout = 86400
 ```
 
 | Value | Effect |

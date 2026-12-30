@@ -19,18 +19,16 @@ icon: "network-wired"
     ```
   </Step>
   <Step title="Add the plugin">
-    Download `NexAuth.jar` from [Modrinth](https://modrinth.com/plugin/nexauth) and put it in the `plugins/` folder of the proxy and start it. NexAuth writes `plugins/nexauth/config.conf` and shuts the proxy down.
+    Put `NexAuth.jar` in the proxy’s `plugins/` folder and start the proxy. A fresh install writes `config.toml` and `messages.toml` in `plugins/nexauth/` and stops once. [Upgrades](/nexauth/installation/first-run#upgrade-an-existing-server) import existing files automatically.
   </Step>
   <Step title="Set limbo and lobby">
-    ```hocon
-    limbo=[
-        limbo
-    ]
-    lobby {
-        root=[
-            lobby
-        ]
-    }
+    Edit the existing entries in `config.toml`. Keep `limbo` above the first table header and set `root` inside `[lobby]`.
+
+    ```toml
+    limbo = ["limbo"]
+
+    [lobby]
+    root = ["lobby"]
     ```
 
     `lobby` must be a server from `velocity.toml`. `limbo` does not have to exist, see below.
@@ -42,7 +40,7 @@ icon: "network-wired"
 
 ## Built-in limbo
 
-If a name under `limbo` is not in `velocity.toml`, NexAuth starts a small limbo server inside the proxy. It uses a free port from `limbo-port-range` and the forwarding mode of the proxy. You need no other limbo plugin.
+If a name under `limbo` is not in `velocity.toml`, NexAuth starts a small limbo server inside the proxy. It listens on loopback, uses the first free port in `limbo-port-range`, and follows the proxy’s forwarding mode. Set `limbo-max-players` to cap each built-in limbo. The default of `0` allows unlimited players.
 
 To use your own limbo server, add it to `velocity.toml` and put its name under `limbo`.
 
@@ -66,18 +64,15 @@ The servers behind the proxy trust it completely. Anyone who reaches them direct
 
 ## Forced hosts
 
-Send players to different lobbies depending on the address they use. Write `§` instead of dots:
+Add a quoted hostname to the existing `[lobby]` table in `config.toml`. Keep the dots inside the quotes so TOML reads the whole hostname as one key. Register the destinations in Velocity first.
 
-```hocon
-lobby {
-    root=[
-        lobby
-    ]
-    "pvp§example§com"=[
-        pvp-lobby
-    ]
-}
+```toml
+[lobby]
+root = ["lobby"]
+"pvp.example.com" = ["pvp-lobby"]
 ```
+
+Players connecting through `pvp.example.com` go to `pvp-lobby`. Other addresses use `root`.
 
 ## Several proxies
 

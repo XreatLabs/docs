@@ -9,6 +9,10 @@ Without a login, anyone can join an offline mode server under any name, includin
 
 You need [NexAuth.jar](https://modrinth.com/plugin/nexauth) and either one Paper server or a Velocity network.
 
+<Note>
+These steps use the TOML build of NexAuth. If you already have a `.conf` file, follow the [upgrade instructions](/nexauth/installation/first-run#upgrade-an-existing-server).
+</Note>
+
 <Tabs>
   <Tab title="One Paper server">
     <Steps>
@@ -16,18 +20,16 @@ You need [NexAuth.jar](https://modrinth.com/plugin/nexauth) and either one Paper
         In `server.properties`, set `online-mode=false`.
       </Step>
       <Step title="Start once">
-        Put the jar in `plugins/` and start. NexAuth creates `config.conf` and stops the server. This is normal.
+        Put the jar in `plugins/` and start the server. On a fresh install, NexAuth writes `config.toml` and `messages.toml` in `plugins/NexAuth/` and stops the server.
       </Step>
       <Step title="Set the worlds">
-        ```hocon
-        limbo=[
-            limbo
-        ]
-        lobby {
-            root=[
-                world
-            ]
-        }
+        Edit the existing entries in `config.toml`. Keep `limbo` above the first table header and set `root` inside `[lobby]`.
+
+        ```toml
+        limbo = ["limbo"]
+
+        [lobby]
+        root = ["world"]
         ```
 
         Players wait in `limbo` and go to `world` after login. NexAuth creates the limbo world itself.
@@ -43,18 +45,16 @@ You need [NexAuth.jar](https://modrinth.com/plugin/nexauth) and either one Paper
         In `velocity.toml`, set `online-mode = false` and `player-info-forwarding-mode = "modern"`.
       </Step>
       <Step title="Start once">
-        Put the jar in the `plugins/` folder of the proxy only, and start it. NexAuth creates `config.conf` and stops the proxy. This is normal.
+        Install the jar only on the proxy and start it. On a fresh install, NexAuth writes `config.toml` and `messages.toml` in `plugins/nexauth/` and stops the proxy.
       </Step>
       <Step title="Set the servers">
-        ```hocon
-        limbo=[
-            limbo
-        ]
-        lobby {
-            root=[
-                lobby
-            ]
-        }
+        Edit the existing entries in `config.toml`. Keep `limbo` above the first table header and set `root` inside `[lobby]`.
+
+        ```toml
+        limbo = ["limbo"]
+
+        [lobby]
+        root = ["lobby"]
         ```
 
         `lobby` is a server name from `velocity.toml`. NexAuth creates the limbo itself.

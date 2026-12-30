@@ -17,8 +17,10 @@ Staff can switch it for others with `/nexauth user premium <name>` and `/nexauth
 
 ## Register premium names automatically
 
-```hocon
-auto-register=true
+Edit the top-level entry in `config.toml`, above the first table.
+
+```toml
+auto-register = true
 ```
 
 Every new player with a premium name is then treated as premium.

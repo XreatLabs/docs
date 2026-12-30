@@ -1,34 +1,84 @@
 ---
 title: "Configuration"
-description: "Every option of config.conf"
+description: "Edit config.toml, check Paper and Velocity defaults, and reload changes"
 icon: "gear"
 ---
 
-NexAuth reads `config.conf` and `messages.conf` from its folder: `plugins/nexauth/` on Velocity and `plugins/NexAuth/` on Paper. Both use the [HOCON](https://docs.spongepowered.org/stable/en/server/getting-started/configuration/hocon.html) format. Every option has a comment in the file.
+Use `config.toml` for settings and [`messages.toml`](/nexauth/messages) for player-facing text. Both files live in `plugins/nexauth/` on Velocity and `plugins/NexAuth/` on Paper or Purpur.
 
-After a change, run `/nexauth reload`. It shows what changed. Restart after changing the database, limbo or lobby settings.
+<Note>
+If your installation uses `config.conf` or `messages.conf`, [upgrade to a TOML-enabled build](/nexauth/installation/first-run#upgrade-an-existing-server). NexAuth converts each file on startup. Renaming a file leaves its contents in the old format.
+</Note>
+
+## Edit a setting
+
+Find the existing key in the generated file. The tables below use paths such as `security.login.lockout.enabled`. In the file, find the `[security.login.lockout]` header and change `enabled` underneath it.
+
+```toml
+# Top-level settings go before the first table.
+session-timeout = 3600
+
+[security.login.lockout]
+enabled = true
+threshold = 10
+duration-ms = 300000
+```
+
+- Quote strings, including names inside arrays. Leave numbers and booleans unquoted.
+- Each table continues until the next header. A blank line does not end it.
+- Edit existing entries in place. Defining a key or table twice makes the file invalid.
+- Leave `revision` alone. NexAuth adds missing defaults on load, so use the documented off value to disable an option.
+
+## Apply changes
+
+Run `/nexauth reload` to validate both files and see a summary. If either fails, the running server keeps both previous versions. Correct the reported key or syntax error and reload again.
+
+Use `/nexauth reload configuration` or `/nexauth reload messages` to load a single file. **Restart** after changing server or world routing, limbo ports or capacity, database connections, or integrations such as mail and 2FA.
 
 ## Servers and worlds
 
+<Tabs>
+  <Tab title="Velocity defaults">
+    ```toml
+    limbo = ["limbo0", "limbo1"]
+
+    [lobby]
+    root = ["lobby0", "lobby1"]
+    ```
+
+    Replace the lobby names with servers from `velocity.toml`. NexAuth starts a built-in limbo for each limbo name that Velocity does not already know.
+  </Tab>
+  <Tab title="Paper and Purpur defaults">
+    ```toml
+    limbo = ["limbo"]
+
+    [lobby]
+    root = ["world"]
+    ```
+
+    Use world names. Put all destinations after login in `root`.
+  </Tab>
+</Tabs>
+
+A server or world cannot appear in both `limbo` and `[lobby]`. On Velocity, add [forced hosts](/nexauth/installation/velocity#forced-hosts) under `[lobby]` using quoted keys such as `"play.example.com"`.
+
+These settings go **above** the first table header.
+
 | Key | Default | Description |
 | --- | --- | --- |
-| `limbo` | `[limbo0, limbo1]` | Where players wait until they log in. Servers on Velocity, worlds on Paper |
-| `lobby.root` | `[lobby0, lobby1]` | Where players go after login |
-| `lobby.<host>` | | Lobbies for a forced host. Write `§` instead of dots: `"play§example§com"` |
-| `remember-last-server` | `false` | Send players back to their last server or world. Not recommended for large networks |
-| `ping-servers` | `false` | Velocity: ping servers to see if they are online and how full they are |
-| `ignore-max-players-from-backend-ping` | `false` | Do not skip servers that report being full |
-| `fallback` | `false` | Velocity: move players to a lobby when their server stops, instead of kicking them |
-| `limbo-port-range` | `30000-40000` | Velocity: ports for the built-in limbo |
-
-On Paper, put all lobby worlds under `root`. The limbo world belongs only in `limbo`.
+| `remember-last-server` | `false` | Return players to their previous server or world |
+| `ping-servers` | `false` | On Velocity, check backend availability and player counts |
+| `ignore-max-players-from-backend-ping` | `false` | Allow servers that report being full |
+| `fallback` | `false` | On Velocity, try a lobby when the current backend stops |
+| `limbo-port-range` | `"30000-40000"` | Local ports for built-in limbos. A single port such as `"30000"` also works |
+| `limbo-max-players` | `0` | Maximum players per built-in limbo. Zero means unlimited |
 
 ## Accounts
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `auto-register` | `false` | Register premium names automatically. Players without a premium account can then no longer use those names |
-| `new-uuid-creator` | `CRACKED` | UUID for new players: `CRACKED` (same as offline mode), `RANDOM`, or `MOJANG` |
+| `new-uuid-creator` | `CRACKED` | Choose `CRACKED` (offline mode), `RANDOM`, or `MOJANG` for new players |
 | `profile-conflict-resolution-strategy` | `BLOCK` | What to do when two accounts claim one name, see [premium login](/nexauth/features/premium#name-conflicts) |
 | `minimum-username-length` | `-1` | For new players. `0` or lower turns it off |
 | `ip-limit` | `-1` | Accounts per IP address. Not recommended, because many households and mobile networks share one address |
@@ -37,21 +87,23 @@ On Paper, put all lobby worlds under `root`. The limbo world belongs only in `li
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `allowed-commands-while-unauthorized` | login, register, 2FA and password reset commands | Commands that work before login |
+| `allowed-commands-while-unauthorized` | `login`, `register`, `2fa`, `2faconfirm`, `l`, `log`, `reg`, `resetpassword`, `confirmpasswordreset` | Commands available before login, without slashes |
 | `minimum-password-length` | `-1` | Negative turns it off |
 | `default-crypto-provider` | `BCrypt-2A` | `BCrypt-2A` or `Argon-2ID`. `SHA-256` and `SHA-512` are only for compatibility |
-| `max-login-attempts` | `-1` | Kick after this many wrong passwords. `-1` turns it off |
-| `milliseconds-to-refresh-login-attempts` | `10000` | When wrong attempts are forgotten |
+| `max-login-attempts` | `-1` | Kick after this many failed attempts on one connection. `-1` turns it off |
+| `milliseconds-to-refresh-login-attempts` | `10000` | Milliseconds of inactivity before the per-connection counter resets |
 | `seconds-to-authorize` | `-1` | Time to log in or register. Negative turns the limit off |
 | `session-timeout` | `0` | [Session](/nexauth/features/sessions) length in seconds. `0` turns sessions off |
 
 ## Protection
 
+See the [security examples](/nexauth/features/security) for complete TOML tables. All delay, duration, and window settings below use milliseconds.
+
 | Key | Default | Description |
 | --- | --- | --- |
 | `security.login.backoff.enabled` | `false` | Longer waits after each wrong password |
 | `security.login.backoff.initial-ms`, `max-ms`, `multiplier` | `1000`, `30000`, `2` | First wait, longest wait, growth |
-| `security.login.lockout.enabled` | `false` | Lock logins after repeated failures |
+| `security.login.lockout.enabled` | `false` | Block repeated attempts for the same account and IP across reconnects |
 | `security.login.lockout.threshold`, `duration-ms` | `10`, `300000` | Failures before the lock, and its length |
 | `security.totp.attempt-limit-enabled` | `false` | Limit wrong codes while setting up 2FA |
 | `security.totp.max-attempts`, `attempt-window-ms` | `5`, `300000` | Wrong codes allowed in the time window |
@@ -62,34 +114,33 @@ On Paper, put all lobby worlds under `root`. The limbo world belongs only in `li
 | --- | --- | --- |
 | `use-titles` | `true` | Show titles before login |
 | `use-action-bar` | `false` | Use the action bar before login |
-| `milliseconds-to-refresh-notification` | `10000` | How often the reminder appears. Negative turns it off |
+| `milliseconds-to-refresh-notification` | `10000` | Milliseconds between reminders. Negative turns them off |
 | `hide-player-inventory` | `true` | Paper: hide the inventory until login |
 
 ## Two-factor authentication
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `totp.enabled` | `true` | Allow 2FA. It also needs [Protocolize on Velocity](/nexauth/features/totp) |
+| `totp.enabled` | `true` | Check codes for enrolled accounts. [New enrollment](/nexauth/features/totp) requires Velocity with Protocolize |
 | `totp.label` | `NexAuth Network` | Name in the authenticator app |
 | `totp.delay` | `1000` | Milliseconds before the map with the QR code appears |
 
 ## Email
 
-Turning this on adds the commands for setting an address and resetting a password.
+Set `enabled = true` in the existing `[mail]` table to enable password recovery. It defaults to `false`. Use your SMTP provider’s details and keep the password private.
 
-```hocon
-mail {
-    enabled=true
-    host="smtp.example.com"
-    port=587
-    username="user"
-    password="app-password"
-    sender="My Network"
-    email="noreply@example.com"
-}
+```toml
+[mail]
+enabled = true
+host = "smtp.example.com"
+port = 587
+username = "user"
+password = "app-password"
+sender = "My Network"
+email = "noreply@example.com"
 ```
 
-Test it with `/nexauth email test <address>`.
+The `username` authenticates to the SMTP server. The `email` and `sender` fields set the address and name players see. Restart and test with `/nexauth email test <address>`. Edit the [email templates](/nexauth/messages#email-templates) separately.
 
 ## Database
 
@@ -98,8 +149,10 @@ Test it with `/nexauth email test <address>`.
 | `database.type` | `nexauth-sqlite` | `nexauth-sqlite`, `nexauth-mysql` or `nexauth-postgresql` |
 | `database.properties.*` | | Connection settings, see [Database](/nexauth/installation/database) |
 | `database.transient-retries` | `0` | Retries when the connection fails briefly |
-| `database.transient-retry-delay-ms` | `250` | Time between retries |
-| `migration.*` | | Import from another plugin |
+| `database.transient-retry-delay-ms` | `250` | Milliseconds between retries |
+| `migration.on-next-startup` | `false` | [Import accounts](/nexauth/installation/database#migrate-from-another-plugin) at startup. Turn it off after the import |
+| `migration.type` | `"authme-sqlite"` | Source plugin and storage type |
+| `migration.old-database.*` | | Source connection details |
 | `failure-policy.mode` | `HARD_FAIL` | What happens when the database fails, see below |
 
 | Failure policy | Effect |
@@ -118,7 +171,7 @@ Keep `HARD_FAIL` unless you have another way to protect accounts.
 | `allow-proxy-connections` | `true` | Paper: accept premium players whose IP address differs from the one Mojang saw. Keep it on behind a reverse proxy |
 | `debug` | `false` | Debug messages in the console |
 | `strict-main-thread-io-check` | `false` | For developers |
-| `revision` | `8` | Version of the file. Do not change it |
+| `revision` | `1` | Version of the file. Do not change it |
 
 ## Forbidden passwords
 
@@ -126,4 +179,4 @@ Keep `HARD_FAIL` unless you have another way to protect accounts.
 
 ## Messages
 
-All texts are in `messages.conf`. They support `&` color codes and the placeholders named in the comments.
+Edit [messages.toml](/nexauth/messages) to change login prompts, titles, disconnect reasons, command hints, and recovery emails.

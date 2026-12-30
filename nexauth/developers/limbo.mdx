@@ -12,15 +12,16 @@ Older versions used [NexLimbo](/nexlimbo) for this. NexAuth no longer needs it. 
 
 ## When it starts
 
-NexAuth goes through the names under `limbo` in `config.conf`. It uses a server with that name from `velocity.toml`, or starts its own limbo if there is none. The limbo takes a free port from `limbo-port-range` and the forwarding mode and secret of the proxy.
+NexAuth goes through the names under `limbo` in `config.toml`. It uses a server with that name from `velocity.toml`, or starts its own limbo if there is none. The limbo takes a free port from `limbo-port-range` and the forwarding mode and secret of the proxy.
 
-If all ports in the range are in use, the limbo cannot start. Choose another range:
+If all ports in the range are in use, the limbo cannot start. Edit these top-level settings above the first table in `config.toml`.
 
-```hocon
-limbo-port-range="40000-40100"
+```toml
+limbo-port-range = "40000-40100"
+limbo-max-players = 100
 ```
 
-These ports are only for the proxy itself. Block them in the firewall.
+The built-in limbo listens on loopback. You can specify a single port as a string, such as `"40000"`. This example limits each limbo to 100 players. The default of `0` removes the limit.
 
 ## Create a limbo from a plugin
 

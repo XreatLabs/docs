@@ -17,18 +17,16 @@ Use this only for a server without a proxy. If the server is behind Velocity, in
     NexAuth does not start in online mode.
   </Step>
   <Step title="Add the plugin">
-    Put `NexAuth.jar` in `plugins/` and start the server. NexAuth writes `plugins/NexAuth/config.conf` and shuts the server down.
+    Put `NexAuth.jar` in `plugins/` and start the server. A fresh install writes `config.toml` and `messages.toml` in `plugins/NexAuth/` and stops once. [Upgrades](/nexauth/installation/first-run#upgrade-an-existing-server) import existing files automatically.
   </Step>
   <Step title="Set limbo and lobby">
-    ```hocon
-    limbo=[
-        limbo
-    ]
-    lobby {
-        root=[
-            world
-        ]
-    }
+    Edit the existing entries in `config.toml`. Keep `limbo` above the first table header and set `root` inside `[lobby]`.
+
+    ```toml
+    limbo = ["limbo"]
+
+    [lobby]
+    root = ["world"]
     ```
 
     Both are world names. NexAuth creates a void world for the limbo if it does not exist. Put all lobby worlds under `root`.
@@ -42,7 +40,7 @@ Use this only for a server without a proxy. If the server is behind Velocity, in
 
 - Before login, players cannot act and do not see their inventory (`hide-player-inventory`).
 - After login, players cannot teleport into the limbo world unless they have `nexauth.limbo.access`.
-- [Two-factor authentication](/nexauth/features/totp) is not available on Paper.
+- Paper can check [2FA codes](/nexauth/features/totp) for existing accounts. Setting up a new authenticator requires Velocity with Protocolize.
 - Spigot and CraftBukkit are not supported. NexAuth stops the server there.
 
 ## It does not start

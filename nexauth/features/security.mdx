@@ -6,39 +6,34 @@ icon: "lock"
 
 ## Recommended settings
 
-These options are off by default:
+These limits are off by default. In `config.toml`, edit the first three keys above the first table header. Then find each existing security table and update its values.
 
-```hocon
-minimum-password-length=8
-max-login-attempts=5
-seconds-to-authorize=120
+```toml
+minimum-password-length = 8
+max-login-attempts = 5
+seconds-to-authorize = 120
 
-security {
-    login {
-        backoff {
-            enabled=true
-            initial-ms=1000
-            max-ms=30000
-            multiplier=2
-        }
-        lockout {
-            enabled=true
-            threshold=10
-            duration-ms=300000
-        }
-    }
-}
+[security.login.backoff]
+enabled = true
+initial-ms = 1000
+max-ms = 30000
+multiplier = 2
+
+[security.login.lockout]
+enabled = true
+threshold = 10
+duration-ms = 300000
 ```
 
 - **Backoff** makes players wait after a wrong password, longer each time.
-- **Lockout** blocks logins for a while after many wrong passwords.
-- **`max-login-attempts`** kicks the player.
+- **Lockout** blocks attempts for the same account and IP for five minutes after ten failures in this example. Reconnecting does not clear the lockout or backoff.
+- **`max-login-attempts`** kicks the player after five failed attempts on one connection in this example.
 
 ## Network
 
 - Close the ports of the backend servers. See [Velocity](/nexauth/installation/velocity#protect-the-backend-servers).
 - Use modern forwarding and keep `forwarding.secret` private.
-- Keep `failure-policy.mode="HARD_FAIL"`. NexAuth then stops the server instead of leaving it open when the database fails.
+- Keep `mode = "HARD_FAIL"` under `[failure-policy]`. NexAuth then stops the server instead of leaving it open when the database fails.
 
 ## Password storage
 

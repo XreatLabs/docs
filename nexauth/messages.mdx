@@ -1,0 +1,57 @@
+---
+title: "Messages"
+description: "Customize login prompts, titles, command hints, and recovery emails in messages.toml"
+icon: "message"
+---
+
+Edit `plugins/nexauth/messages.toml` on Velocity or `plugins/NexAuth/messages.toml` on Paper. If you have `messages.conf`, NexAuth [imports your translations on upgrade](/nexauth/installation/first-run#upgrade-an-existing-server).
+
+## Change a login prompt
+
+Find the existing entries above `[syntax]` and replace their values. Chat messages support MiniMessage tags and legacy `&` colors. Use `\n` in a double-quoted string to start a new line.
+
+```toml
+prompt-login = "<gold>Welcome back!</gold>\nUse &e/login <password> [2fa_code]"
+title-login = "<gold>Welcome back</gold>"
+sub-title-login = "&e/login &b<password>"
+action-bar-login = "&e/login &b<password>"
+info-logged-in = "<green>Logged in!</green>"
+```
+
+Run `/nexauth reload messages` and reconnect with a registered account that needs a password. If validation fails, the previous messages stay active.
+
+The [display settings](/nexauth/configuration#display) in `config.toml` control which prompts players see. For example, set `use-action-bar = true` to display `action-bar-login`.
+
+## Keep placeholders
+
+Each message has its own replacements. Keep the original tokens, including both percent signs, when translating a message. You can move a token within the sentence.
+
+```toml
+kick-invalid-case-username = "Join with the name &e%username%&r."
+kick-short-username = "Use at least %length% characters."
+```
+
+## Command hints
+
+The `[syntax]` table contains command usage text. The `[autocomplete]` table supplies tab completion hints. Keep command keys and special tokens such as `@players` unchanged.
+
+```toml
+[syntax]
+user-info = "<player>"
+
+[autocomplete]
+user-info = "@players"
+```
+
+Edit each table where it already appears in the file. Changing the hint leaves the command name and arguments unchanged.
+
+## Email templates
+
+Email subjects use plain text and bodies use HTML. Edit the top-level `email-verification-*` and `email-password-reset-*` entries above `[syntax]`. Keep the command and `%code%` in the body so the player can complete the request.
+
+```toml
+email-verification-subject = "Verify your email on %server%"
+email-verification-content = "<p>Hello %name%,</p><p>Run <code>/verifyemail %code%</code> in game to verify your email on %server%.</p>"
+```
+
+Configure the [SMTP connection](/nexauth/configuration#email) in `config.toml`. Use `/nexauth email test <address>` to check delivery.
